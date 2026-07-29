@@ -14,6 +14,7 @@ const FORMAT_ID = 'flare_model';
 // TODO: automatically set UV Size for texture to its size
 
 //#include properties.js
+//#include elements.js
 
 BBPlugin.register('flare_model', {
     title: 'Flare Model',
@@ -37,8 +38,8 @@ BBPlugin.register('flare_model', {
             'select_project',
             () => clearRender()
         );
+        setupElements();
         setupProperties();
-
     },
     onunload() {
         format.delete();
@@ -46,6 +47,7 @@ BBPlugin.register('flare_model', {
         codec.delete();
         addTextureEvent.delete();
         onRenderFrameEvent.delete();
+        deleteElements();
         deleteProperties();
 
         Project.export_path = '';
