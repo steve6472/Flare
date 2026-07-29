@@ -80,6 +80,31 @@ function compileCube(element) {
     }
 }
 
+function compileBoundingSphere(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        radius: element.radius / blockSize
+    }
+}
+
+function compileBoundingCapsule(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        radius: element.radius / blockSize,
+        height: element.height / blockSize
+    }
+}
+
 function compileGroup(element) {
     let ret = {
         type: element.type,
@@ -103,6 +128,10 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof BoundingSphere) {
+        return compileBoundingSphere(element);
+    } else if (element instanceof BoundingCapsule) {
+        return compileBoundingCapsule(element);
     } else if (element instanceof Group) {
         return compileGroup(element);
     }

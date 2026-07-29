@@ -124,14 +124,14 @@ function boundingCapsuleSetupElements() {
             }
         }
     });
-    new Property(BoundingCapsule, 'number', 'half_height', {
+    new Property(BoundingCapsule, 'number', 'height', {
         condition: {formats: [FORMAT_ID]},
-        default: 0.5,
+        default: 1,
         exposed: true,
         inputs: {
             element_panel: {
                 input: {
-                    label: 'Half Height',
+                    label: 'Height',
                     type: 'num_slider',
                     min: 0.5,
                     step: 0.5
@@ -159,7 +159,7 @@ function boundingCapsuleSetupElements() {
 
     new NodePreviewController(BoundingCapsule, {
         setup(element) {
-            let mesh = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.CylinderGeometry(1)), Canvas.emptyMaterials[0]);
+            let mesh = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.CylinderGeometry(1, 1, 1)), Canvas.emptyMaterials[0]);
             Project.nodes_3d[element.uuid] = mesh;
             mesh.name = element.uuid;
             mesh.type = element.type;
@@ -217,7 +217,7 @@ function boundingCapsuleSetupElements() {
             mesh.getObjectByName(element.uuid + "_top_hemisphere").material = material;
             mesh.getObjectByName(element.uuid + "_bottom_hemisphere").material = material;
             // noinspection JSUnresolvedReference
-            mesh.scale.set(element.radius, element.half_height, element.radius);
+            mesh.scale.set(element.radius, element.height, element.radius);
             //mesh.getObjectByName(element.uuid + "_top_hemisphere").position.set(0, element.half_height / 2, 0);
 
             this.dispatchEvent('update_selection', {element});

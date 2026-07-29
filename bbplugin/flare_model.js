@@ -91,14 +91,15 @@ function boundingSphereSetupElements() {
             // noinspection JSCheckFunctionSignatures
             super(data, uuid);
 
+            this.color = Math.floor(Math.random()*markerColors.length);
+            this.visibility = true;
+
             for (let key in BoundingSphere.properties) {
                 BoundingSphere.properties[key].reset(this);
             }
             if (data && typeof data === 'object') {
                 this.extend(data);
             }
-            this.color = Math.floor(Math.random()*markerColors.length);
-            this.visibility = true;
         }
 
         get origin() {
@@ -419,14 +420,14 @@ function boundingCapsuleSetupElements() {
             }
         }
     });
-    new Property(BoundingCapsule, 'number', 'half_height', {
+    new Property(BoundingCapsule, 'number', 'height', {
         condition: {formats: [FORMAT_ID]},
-        default: 0.5,
+        default: 1,
         exposed: true,
         inputs: {
             element_panel: {
                 input: {
-                    label: 'Half Height',
+                    label: 'Height',
                     type: 'num_slider',
                     min: 0.5,
                     step: 0.5
@@ -454,7 +455,7 @@ function boundingCapsuleSetupElements() {
 
     new NodePreviewController(BoundingCapsule, {
         setup(element) {
-            let mesh = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.CylinderGeometry(1)), Canvas.emptyMaterials[0]);
+            let mesh = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.CylinderGeometry(1, 1, 1)), Canvas.emptyMaterials[0]);
             Project.nodes_3d[element.uuid] = mesh;
             mesh.name = element.uuid;
             mesh.type = element.type;
@@ -512,7 +513,7 @@ function boundingCapsuleSetupElements() {
             mesh.getObjectByName(element.uuid + "_top_hemisphere").material = material;
             mesh.getObjectByName(element.uuid + "_bottom_hemisphere").material = material;
             // noinspection JSUnresolvedReference
-            mesh.scale.set(element.radius, element.half_height, element.radius);
+            mesh.scale.set(element.radius, element.height, element.radius);
             //mesh.getObjectByName(element.uuid + "_top_hemisphere").position.set(0, element.half_height / 2, 0);
 
             this.dispatchEvent('update_selection', {element});
@@ -743,6 +744,31 @@ function compileCube(element) {
     }
 }
 
+function compileBoundingSphere(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        radius: element.radius / blockSize
+    }
+}
+
+function compileBoundingCapsule(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        radius: element.radius / blockSize,
+        height: element.height / blockSize
+    }
+}
+
 function compileGroup(element) {
     let ret = {
         type: element.type,
@@ -766,6 +792,10 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof BoundingSphere) {
+        return compileBoundingSphere(element);
+    } else if (element instanceof BoundingCapsule) {
+        return compileBoundingCapsule(element);
     } else if (element instanceof Group) {
         return compileGroup(element);
     }
@@ -831,6 +861,46 @@ function parseCube(element, textureMap) {
     return cube;
 }
 
+function parseBoundingSphere(element) {
+
+    let meta = element.meta;
+    let boundingSphere = new BoundingSphere({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
+
+        position: parseVec3(element.position),
+        radius: element.radius * blockSize
+    }, element.uuid);
+
+    boundingSphere.locked = meta.locked;
+    boundingSphere.selected = meta.selected;
+    // Because idk how to not make this stupid
+    boundingSphere.color = Number(meta.color);
+    boundingSphere.visibility = meta.visibility;
+    return boundingSphere;
+}
+
+function parseBoundingCapsule(element) {
+    let meta = element.meta;
+    let boundingCapsule = new BoundingCapsule({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
+
+        position: parseVec3(element.position),
+        radius: element.radius * blockSize,
+        height: element.height * blockSize
+    }, element.uuid);
+
+    boundingCapsule.locked = meta.locked;
+    boundingCapsule.selected = meta.selected;
+    // Because idk how to not make this stupid
+    boundingCapsule.color = Number(meta.color);
+    boundingCapsule.visibility = meta.visibility;
+    return boundingCapsule;
+}
+
 function parseGroup(element, textureMap) {
     let meta = element.meta;
     let group = new Group({
@@ -855,6 +925,10 @@ function parseGroup(element, textureMap) {
 function parseElement(element, textureMap) {
     if (element.type === 'cube') {
         return parseCube(element, textureMap);
+    } else if (element.type === 'bounding_sphere') {
+        return parseBoundingSphere(element);
+    } else if (element.type === 'bounding_capsule') {
+        return parseBoundingCapsule(element);
     } else if (element.type === 'group') {
         return parseGroup(element, textureMap);
     }

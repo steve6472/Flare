@@ -9,14 +9,15 @@ function boundingSphereSetupElements() {
             // noinspection JSCheckFunctionSignatures
             super(data, uuid);
 
+            this.color = Math.floor(Math.random()*markerColors.length);
+            this.visibility = true;
+
             for (let key in BoundingSphere.properties) {
                 BoundingSphere.properties[key].reset(this);
             }
             if (data && typeof data === 'object') {
                 this.extend(data);
             }
-            this.color = Math.floor(Math.random()*markerColors.length);
-            this.visibility = true;
         }
 
         get origin() {

@@ -59,6 +59,46 @@ function parseCube(element, textureMap) {
     return cube;
 }
 
+function parseBoundingSphere(element) {
+
+    let meta = element.meta;
+    let boundingSphere = new BoundingSphere({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
+
+        position: parseVec3(element.position),
+        radius: element.radius * blockSize
+    }, element.uuid);
+
+    boundingSphere.locked = meta.locked;
+    boundingSphere.selected = meta.selected;
+    // Because idk how to not make this stupid
+    boundingSphere.color = Number(meta.color);
+    boundingSphere.visibility = meta.visibility;
+    return boundingSphere;
+}
+
+function parseBoundingCapsule(element) {
+    let meta = element.meta;
+    let boundingCapsule = new BoundingCapsule({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
+
+        position: parseVec3(element.position),
+        radius: element.radius * blockSize,
+        height: element.height * blockSize
+    }, element.uuid);
+
+    boundingCapsule.locked = meta.locked;
+    boundingCapsule.selected = meta.selected;
+    // Because idk how to not make this stupid
+    boundingCapsule.color = Number(meta.color);
+    boundingCapsule.visibility = meta.visibility;
+    return boundingCapsule;
+}
+
 function parseGroup(element, textureMap) {
     let meta = element.meta;
     let group = new Group({
@@ -83,6 +123,10 @@ function parseGroup(element, textureMap) {
 function parseElement(element, textureMap) {
     if (element.type === 'cube') {
         return parseCube(element, textureMap);
+    } else if (element.type === 'bounding_sphere') {
+        return parseBoundingSphere(element);
+    } else if (element.type === 'bounding_capsule') {
+        return parseBoundingCapsule(element);
     } else if (element.type === 'group') {
         return parseGroup(element, textureMap);
     }
