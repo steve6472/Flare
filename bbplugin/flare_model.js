@@ -207,6 +207,16 @@ function boundingSphereSetupElements() {
             }
         }
     });
+    new Property(BoundingSphere, 'array', 'function', {
+        inputs: {
+            element_panel: {
+                input: {type: 'multi_select', label: 'Function', options: {
+                        collision: 'Collision',
+                        hitbox: 'Hitbox',
+                    }}
+            }
+        }
+    });
 
     OutlinerElement.registerType(BoundingSphere, 'bounding_sphere');
 
@@ -435,6 +445,16 @@ function boundingCapsuleSetupElements() {
                 onChange() {
                     updateSelection();
                 }
+            }
+        }
+    });
+    new Property(BoundingCapsule, 'array', 'function', {
+        inputs: {
+            element_panel: {
+                input: {type: 'multi_select', label: 'Function', options: {
+                        collision: 'Collision',
+                        hitbox: 'Hitbox',
+                    }}
             }
         }
     });
@@ -682,6 +702,13 @@ function exportNode(element) {
     }
 }
 
+function exportBounding(element) {
+    return {
+        collision: element.function.includes('collision'),
+        hitbox: element.function.includes('hitbox')
+    }
+}
+
 function compileCube(element) {
     function compileFaces(faces) {
         let ret = {};
@@ -744,6 +771,19 @@ function compileCube(element) {
     }
 }
 
+function compileBoundingBox(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        ...exportBounding(element),
+        from: compileVec3(element.from),
+        to: compileVec3(element.to),
+    }
+}
+
 function compileBoundingSphere(element) {
     return {
         type: element.type,
@@ -751,6 +791,7 @@ function compileBoundingSphere(element) {
         meta: {
             ...exportNode(element)
         },
+        ...exportBounding(element),
         position: compileVec3(element.position),
         radius: element.radius / blockSize
     }
@@ -763,6 +804,7 @@ function compileBoundingCapsule(element) {
         meta: {
             ...exportNode(element)
         },
+        ...exportBounding(element),
         position: compileVec3(element.position),
         radius: element.radius / blockSize,
         height: element.height / blockSize
@@ -792,6 +834,8 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof BoundingBox) {
+        return compileBoundingBox(element);
     } else if (element instanceof BoundingSphere) {
         return compileBoundingSphere(element);
     } else if (element instanceof BoundingCapsule) {
@@ -1161,7 +1205,7 @@ function setupCodec() {
             }
 
             return compileJSON(model, {
-                indentation: "    ",
+                indentation: "  ",
                 final_newline: false
             });
         },

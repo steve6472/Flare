@@ -142,6 +142,16 @@ function boundingCapsuleSetupElements() {
             }
         }
     });
+    new Property(BoundingCapsule, 'array', 'function', {
+        inputs: {
+            element_panel: {
+                input: {type: 'multi_select', label: 'Function', options: {
+                        collision: 'Collision',
+                        hitbox: 'Hitbox',
+                    }}
+            }
+        }
+    });
 
     OutlinerElement.registerType(BoundingCapsule, 'bounding_capsule');
 

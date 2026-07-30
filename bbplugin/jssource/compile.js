@@ -18,6 +18,13 @@ function exportNode(element) {
     }
 }
 
+function exportBounding(element) {
+    return {
+        collision: element.function.includes('collision'),
+        hitbox: element.function.includes('hitbox')
+    }
+}
+
 function compileCube(element) {
     function compileFaces(faces) {
         let ret = {};
@@ -80,6 +87,19 @@ function compileCube(element) {
     }
 }
 
+function compileBoundingBox(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        ...exportBounding(element),
+        from: compileVec3(element.from),
+        to: compileVec3(element.to),
+    }
+}
+
 function compileBoundingSphere(element) {
     return {
         type: element.type,
@@ -87,6 +107,7 @@ function compileBoundingSphere(element) {
         meta: {
             ...exportNode(element)
         },
+        ...exportBounding(element),
         position: compileVec3(element.position),
         radius: element.radius / blockSize
     }
@@ -99,6 +120,7 @@ function compileBoundingCapsule(element) {
         meta: {
             ...exportNode(element)
         },
+        ...exportBounding(element),
         position: compileVec3(element.position),
         radius: element.radius / blockSize,
         height: element.height / blockSize
@@ -128,6 +150,8 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof BoundingBox) {
+        return compileBoundingBox(element);
     } else if (element instanceof BoundingSphere) {
         return compileBoundingSphere(element);
     } else if (element instanceof BoundingCapsule) {

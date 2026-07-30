@@ -214,7 +214,7 @@ function setupCodec() {
             }
 
             return compileJSON(model, {
-                indentation: "    ",
+                indentation: "  ",
                 final_newline: false
             });
         },

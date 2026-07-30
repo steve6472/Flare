@@ -125,6 +125,16 @@ function boundingSphereSetupElements() {
             }
         }
     });
+    new Property(BoundingSphere, 'array', 'function', {
+        inputs: {
+            element_panel: {
+                input: {type: 'multi_select', label: 'Function', options: {
+                        collision: 'Collision',
+                        hitbox: 'Hitbox',
+                    }}
+            }
+        }
+    });
 
     OutlinerElement.registerType(BoundingSphere, 'bounding_sphere');
 
