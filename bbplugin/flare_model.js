@@ -682,14 +682,19 @@ function render() {
         }
     }
 }
-function compileVec3(vec3)
-{
+function compileVec3(vec3) {
     return [vec3[0] / blockSize, vec3[1] / blockSize, vec3[2] / blockSize];
 }
 
-function rotationToRadians(vec3)
-{
+function rotationToRadians(vec3) {
     return [Math.degToRad(vec3[0]), Math.degToRad(vec3[1]), Math.degToRad(vec3[2])]
+}
+
+function normalizeUv(uv, texture) {
+    if (uv.length === 4)
+        return [uv[0] / texture.uv_width, uv[1] / texture.uv_height, uv[2] / texture.uv_width, uv[3] / texture.uv_height];
+    else
+        return [uv[0] / texture.uv_width, uv[1] / texture.uv_height];
 }
 
 function exportNode(element) {
@@ -709,6 +714,88 @@ function exportBounding(element) {
     }
 }
 
+function compileMesh(element) {
+    function makeTri(face) {
+        let ret;
+        let uvs;
+        let texture = Project.textures.filter(t => t.uuid === face.texture)[0];
+        if (texture) {
+            let textureKey = extractTextureKey(texture.path);
+            // Texture is saved outside of a module or has other error
+            ret = (!textureKey) ? {uuid: texture.uuid} : {texture: textureKey};
+
+            uvs = [
+                normalizeUv(face.uv[face.vertices[0]], texture),
+                normalizeUv(face.uv[face.vertices[1]], texture),
+                normalizeUv(face.uv[face.vertices[2]], texture)
+            ];
+        } else {
+            let fakeTexture = {
+                uv_width: Project.texture_width,
+                uv_height: Project.texture_height
+            }
+
+            uvs = [
+                normalizeUv(face.uv[face.vertices[0]], fakeTexture),
+                normalizeUv(face.uv[face.vertices[1]], fakeTexture),
+                normalizeUv(face.uv[face.vertices[2]], fakeTexture)
+            ];
+        }
+
+        return {
+            vertices: [
+                compileVec3(element.vertices[face.vertices[0]]),
+                compileVec3(element.vertices[face.vertices[1]]),
+                compileVec3(element.vertices[face.vertices[2]])
+            ],
+            uvs: uvs,
+            ...ret
+        }
+    }
+
+    let tris = [];
+    let quads = {};
+
+    for (let key in element.faces) {
+        let face = element.faces[key];
+        if (face.vertices.length === 3) {
+            tris.push(makeTri(face));
+        } else if (face.vertices.length === 4) {
+            let sortedVertices = face.getSortedVertices();
+            // TODO: possible storage, store pair of [first-tri-index to order-type] instead of order type
+            quads[tris.length] = [sortedVertices.indexOf(face.vertices[0]), sortedVertices.indexOf(face.vertices[1]), sortedVertices.indexOf(face.vertices[2])];
+            tris.push(makeTri(new MeshFace(undefined, {
+                vertices: [sortedVertices[0], sortedVertices[1], sortedVertices[2]],
+                uv: face.uv,
+                texture: face.texture
+            })));
+            tris.push(makeTri(new MeshFace(undefined, {
+                vertices: [sortedVertices[0], sortedVertices[2], sortedVertices[3]],
+                uv: face.uv,
+                texture: face.texture
+            })));
+
+        } else
+        {
+            Blockbench.showQuickMessage('Model failed to export<br>' + 'Mesh \'' + element.name + '\' has invalid vertex count: ' + face.vertices.length);
+            throw 'Mesh has invalid face, vertex count: ' + face.vertices.length;
+        }
+    }
+
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element),
+            allow_mirror_modeling: element.allow_mirror_modeling,
+            quads: quads
+        },
+        origin: compileVec3(element.origin),
+        rotation: rotationToRadians(element.rotation),
+        tris: tris
+    }
+}
+
 function compileCube(element) {
     function compileFaces(faces) {
         let ret = {};
@@ -722,19 +809,15 @@ function compileCube(element) {
             let textureKey = extractTextureKey(texture.path);
             let ret;
 
-            function normalizeUv(uv) {
-                return [uv[0] / texture.uv_width, uv[1] / texture.uv_height, uv[2] / texture.uv_width, uv[3] / texture.uv_height];
-            }
-
             // Texture is saved outside of a module or has other error
             if (!textureKey) {
                 ret = {
-                    uv: normalizeUv(face.uv),
+                    uv: normalizeUv(face.uv, texture),
                     uuid: texture.uuid
                 }
             } else {
                 ret = {
-                    uv: normalizeUv(face.uv),
+                    uv: normalizeUv(face.uv, texture),
                     texture: textureKey
                 }
             }
@@ -834,6 +917,8 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof Mesh) {
+        return compileMesh(element);
     } else if (element instanceof BoundingBox) {
         return compileBoundingBox(element);
     } else if (element instanceof BoundingSphere) {
@@ -844,19 +929,140 @@ function compileElement(element) {
         return compileGroup(element);
     }
 }
-
-function parseVec3(vec3)
-{
+function parseVec3(vec3) {
     return [vec3[0] * blockSize, vec3[1] * blockSize, vec3[2] * blockSize];
 }
 
-function rotationToDegrees(vec3)
-{
+function rotationToDegrees(vec3) {
     return [Math.radToDeg(vec3[0]), Math.radToDeg(vec3[1]), Math.radToDeg(vec3[2])]
 }
 
-function parseCube(element, textureMap) {
+function parseBounding(element, bounding) {
+    if (element.collision) {
+        bounding.function.push('collision');
+    }
+    if (element.hitbox) {
+        bounding.function.push('hitbox');
+    }
+}
 
+function parseMesh(element, textureMap) {
+    let meta = element.meta;
+
+    let vertices = {};
+
+    function vertexKey(vec3) {
+        return "" + vec3[0] + "," + vec3[1] + "," + vec3[2];
+    }
+
+    for (let tri of element.tris) {
+        vertices[vertexKey(parseVec3(tri.vertices[0]))] = parseVec3(tri.vertices[0]);
+        vertices[vertexKey(parseVec3(tri.vertices[1]))] = parseVec3(tri.vertices[1]);
+        vertices[vertexKey(parseVec3(tri.vertices[2]))] = parseVec3(tri.vertices[2]);
+    }
+
+    let mesh = new Mesh({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
+        // Flare will not support smooth shading
+        shading: 'flat',
+
+        origin: parseVec3(element.origin),
+        rotation: rotationToDegrees(element.rotation),
+        vertices: vertices
+    }, element.uuid);
+
+    function parseUv(uv, mapAccess) {
+        return [
+            uv[0] * (mapAccess ? (textureMap[mapAccess].uv_width) : Project.texture_width),
+            uv[1] * (mapAccess ? (textureMap[mapAccess].uv_height) : Project.texture_height)
+        ];
+    }
+
+    let index = 0;
+    let lastTri;
+    for (let tri of element.tris) {
+        // Make quad
+        if (lastTri) {
+            let texture;
+            let mapAccess;
+            if (tri.texture) {
+                texture = textureMap[tri.texture].uuid;
+                mapAccess = tri.texture;
+            } else if (tri.uuid) {
+                texture = tri.uuid;
+                mapAccess = tri.uuid;
+            }
+
+            let quad = meta.quads[""+(index - 1)];
+
+            let uv = {};
+            uv[vertexKey(parseVec3(lastTri.vertices[quad[0]]))] = parseUv(lastTri.uvs[quad[0]]);
+            uv[vertexKey(parseVec3(lastTri.vertices[quad[1]]))] = parseUv(lastTri.uvs[quad[1]]);
+            uv[vertexKey(parseVec3(lastTri.vertices[quad[2]]))] = parseUv(lastTri.uvs[quad[2]]);
+            uv[vertexKey(parseVec3(tri.vertices[2]))] = parseUv(tri.uvs[2]);
+            if (tri.texture) {
+                console.log(tri.vertices);
+                console.log(lastTri.vertices);
+                console.log(tri.uvs);
+                console.log(lastTri.uvs);
+                console.log(quad);
+            }
+
+            mesh.faces["face_" + index] = new MeshFace(mesh, {
+                vertices: [
+                    vertexKey(parseVec3(lastTri.vertices[quad[0]])),
+                    vertexKey(parseVec3(lastTri.vertices[quad[1]])),
+                    vertexKey(parseVec3(lastTri.vertices[quad[2]])),
+                    vertexKey(parseVec3(tri.vertices[2]))
+                ],
+                uv: uv,
+                texture: texture
+            });
+            lastTri = null;
+            index++;
+            continue;
+        }
+
+        // Detect if we should make quad
+        if (meta.quads[""+index]) {
+            lastTri = tri;
+            index++;
+            continue;
+        }
+
+        // Make normal triangle
+        let texture;
+        let mapAccess;
+        if (tri.texture) {
+            texture = textureMap[tri.texture].uuid;
+            mapAccess = tri.texture;
+        } else if (tri.uuid) {
+            texture = tri.uuid;
+            mapAccess = tri.uuid;
+        }
+
+        let uv = {};
+        uv[vertexKey(parseVec3(tri.vertices[0]))] = parseUv(tri.uvs[0], mapAccess);
+        uv[vertexKey(parseVec3(tri.vertices[1]))] = parseUv(tri.uvs[1], mapAccess);
+        uv[vertexKey(parseVec3(tri.vertices[2]))] = parseUv(tri.uvs[2], mapAccess);
+
+        mesh.faces["face_" + index] = new MeshFace(mesh, {
+            vertices: [vertexKey(parseVec3(tri.vertices[0])), vertexKey(parseVec3(tri.vertices[1])), vertexKey(parseVec3(tri.vertices[2]))],
+            uv: uv,
+            texture: texture
+        });
+
+        index++;
+    }
+
+    mesh.locked = meta.locked;
+    mesh.selected = meta.selected;
+    return mesh;
+}
+
+function parseCube(element, textureMap) {
     let meta = element.meta;
     let cube = new Cube({
         name: meta.name,
@@ -905,8 +1111,27 @@ function parseCube(element, textureMap) {
     return cube;
 }
 
-function parseBoundingSphere(element) {
+function parseBoundingBox(element) {
+    let meta = element.meta;
+    let boundingBox = new BoundingBox({
+        name: meta.name,
+        color: Number(meta.color),
+        visibility: meta.visibility,
 
+        from: parseVec3(element.from),
+        to: parseVec3(element.to)
+    }, element.uuid);
+    parseBounding(element, boundingBox);
+
+    boundingBox.locked = meta.locked;
+    boundingBox.selected = meta.selected;
+    // Because idk how to not make this stupid
+    boundingBox.color = Number(meta.color);
+    boundingBox.visibility = meta.visibility;
+    return boundingBox;
+}
+
+function parseBoundingSphere(element) {
     let meta = element.meta;
     let boundingSphere = new BoundingSphere({
         name: meta.name,
@@ -916,6 +1141,7 @@ function parseBoundingSphere(element) {
         position: parseVec3(element.position),
         radius: element.radius * blockSize
     }, element.uuid);
+    parseBounding(element, boundingSphere);
 
     boundingSphere.locked = meta.locked;
     boundingSphere.selected = meta.selected;
@@ -936,6 +1162,7 @@ function parseBoundingCapsule(element) {
         radius: element.radius * blockSize,
         height: element.height * blockSize
     }, element.uuid);
+    parseBounding(element, boundingCapsule);
 
     boundingCapsule.locked = meta.locked;
     boundingCapsule.selected = meta.selected;
@@ -969,14 +1196,18 @@ function parseGroup(element, textureMap) {
 function parseElement(element, textureMap) {
     if (element.type === 'cube') {
         return parseCube(element, textureMap);
-    } else if (element.type === 'bounding_sphere') {
+    } else if (element.type === 'mesh') {
+        return parseMesh(element, textureMap);
+    } else if (element.type === 'bounding_box') {
+        return parseBoundingBox(element);
+    }  else if (element.type === 'bounding_sphere') {
         return parseBoundingSphere(element);
     } else if (element.type === 'bounding_capsule') {
         return parseBoundingCapsule(element);
     } else if (element.type === 'group') {
         return parseGroup(element, textureMap);
     }
-    console.error("Tried to parse an unknown element type")
+    console.error("Tried to parse an unknown element type: " + element.type, element);
 }
 function extractTextureKey(path) {
     if (!verifyTexture(path, false))
@@ -1173,6 +1404,9 @@ function setupCodec() {
         },
         compile(options = {}) {
             let model = {
+                meta: {
+                    uv_size: [Project.texture_width, Project.texture_height]
+                },
                 elements: [],
                 textures: []
             }
@@ -1212,6 +1446,10 @@ function setupCodec() {
         parse(model, path, args = {}) {
             let elements = [];
             let textures = [];
+            let meta = model.meta;
+
+            Project.texture_width = meta?.uv_size?.[0] ?? 16;
+            Project.texture_height = meta?.uv_size?.[1] ?? 16;
 
             let textureMap = {};
             for (let data of model.textures) {

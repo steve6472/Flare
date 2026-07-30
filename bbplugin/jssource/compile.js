@@ -1,11 +1,16 @@
-function compileVec3(vec3)
-{
+function compileVec3(vec3) {
     return [vec3[0] / blockSize, vec3[1] / blockSize, vec3[2] / blockSize];
 }
 
-function rotationToRadians(vec3)
-{
+function rotationToRadians(vec3) {
     return [Math.degToRad(vec3[0]), Math.degToRad(vec3[1]), Math.degToRad(vec3[2])]
+}
+
+function normalizeUv(uv, texture) {
+    if (uv.length === 4)
+        return [uv[0] / texture.uv_width, uv[1] / texture.uv_height, uv[2] / texture.uv_width, uv[3] / texture.uv_height];
+    else
+        return [uv[0] / texture.uv_width, uv[1] / texture.uv_height];
 }
 
 function exportNode(element) {
@@ -25,6 +30,88 @@ function exportBounding(element) {
     }
 }
 
+function compileMesh(element) {
+    function makeTri(face) {
+        let ret;
+        let uvs;
+        let texture = Project.textures.filter(t => t.uuid === face.texture)[0];
+        if (texture) {
+            let textureKey = extractTextureKey(texture.path);
+            // Texture is saved outside of a module or has other error
+            ret = (!textureKey) ? {uuid: texture.uuid} : {texture: textureKey};
+
+            uvs = [
+                normalizeUv(face.uv[face.vertices[0]], texture),
+                normalizeUv(face.uv[face.vertices[1]], texture),
+                normalizeUv(face.uv[face.vertices[2]], texture)
+            ];
+        } else {
+            let fakeTexture = {
+                uv_width: Project.texture_width,
+                uv_height: Project.texture_height
+            }
+
+            uvs = [
+                normalizeUv(face.uv[face.vertices[0]], fakeTexture),
+                normalizeUv(face.uv[face.vertices[1]], fakeTexture),
+                normalizeUv(face.uv[face.vertices[2]], fakeTexture)
+            ];
+        }
+
+        return {
+            vertices: [
+                compileVec3(element.vertices[face.vertices[0]]),
+                compileVec3(element.vertices[face.vertices[1]]),
+                compileVec3(element.vertices[face.vertices[2]])
+            ],
+            uvs: uvs,
+            ...ret
+        }
+    }
+
+    let tris = [];
+    let quads = {};
+
+    for (let key in element.faces) {
+        let face = element.faces[key];
+        if (face.vertices.length === 3) {
+            tris.push(makeTri(face));
+        } else if (face.vertices.length === 4) {
+            let sortedVertices = face.getSortedVertices();
+            // TODO: possible storage, store pair of [first-tri-index to order-type] instead of order type
+            quads[tris.length] = [sortedVertices.indexOf(face.vertices[0]), sortedVertices.indexOf(face.vertices[1]), sortedVertices.indexOf(face.vertices[2])];
+            tris.push(makeTri(new MeshFace(undefined, {
+                vertices: [sortedVertices[0], sortedVertices[1], sortedVertices[2]],
+                uv: face.uv,
+                texture: face.texture
+            })));
+            tris.push(makeTri(new MeshFace(undefined, {
+                vertices: [sortedVertices[0], sortedVertices[2], sortedVertices[3]],
+                uv: face.uv,
+                texture: face.texture
+            })));
+
+        } else
+        {
+            Blockbench.showQuickMessage('Model failed to export<br>' + 'Mesh \'' + element.name + '\' has invalid vertex count: ' + face.vertices.length);
+            throw 'Mesh has invalid face, vertex count: ' + face.vertices.length;
+        }
+    }
+
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element),
+            allow_mirror_modeling: element.allow_mirror_modeling,
+            quads: quads
+        },
+        origin: compileVec3(element.origin),
+        rotation: rotationToRadians(element.rotation),
+        tris: tris
+    }
+}
+
 function compileCube(element) {
     function compileFaces(faces) {
         let ret = {};
@@ -38,19 +125,15 @@ function compileCube(element) {
             let textureKey = extractTextureKey(texture.path);
             let ret;
 
-            function normalizeUv(uv) {
-                return [uv[0] / texture.uv_width, uv[1] / texture.uv_height, uv[2] / texture.uv_width, uv[3] / texture.uv_height];
-            }
-
             // Texture is saved outside of a module or has other error
             if (!textureKey) {
                 ret = {
-                    uv: normalizeUv(face.uv),
+                    uv: normalizeUv(face.uv, texture),
                     uuid: texture.uuid
                 }
             } else {
                 ret = {
-                    uv: normalizeUv(face.uv),
+                    uv: normalizeUv(face.uv, texture),
                     texture: textureKey
                 }
             }
@@ -150,6 +233,8 @@ function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
         return compileCube(element);
+    } else if (element instanceof Mesh) {
+        return compileMesh(element);
     } else if (element instanceof BoundingBox) {
         return compileBoundingBox(element);
     } else if (element instanceof BoundingSphere) {

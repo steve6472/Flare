@@ -182,6 +182,9 @@ function setupCodec() {
         },
         compile(options = {}) {
             let model = {
+                meta: {
+                    uv_size: [Project.texture_width, Project.texture_height]
+                },
                 elements: [],
                 textures: []
             }
@@ -221,6 +224,10 @@ function setupCodec() {
         parse(model, path, args = {}) {
             let elements = [];
             let textures = [];
+            let meta = model.meta;
+
+            Project.texture_width = meta?.uv_size?.[0] ?? 16;
+            Project.texture_height = meta?.uv_size?.[1] ?? 16;
 
             let textureMap = {};
             for (let data of model.textures) {
