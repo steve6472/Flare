@@ -57,8 +57,10 @@ BBPlugin.register('flare_model', {
 });
 
 //#include rendering.js
-//#include compile.js
-//#include parse.js
+//#include compile_elements.js
+//#include compile_animations.js
+//#include parse_elements.js
+//#include parse_animations.js
 //#include textures.js
 
 function setupFormat() {
@@ -101,7 +103,7 @@ function setupFormat() {
         pbr: false,
         rotation_limit: false,
         rotation_snap: false,
-        euler_order: 'ZYX',
+        euler_order: 'XYZ',
         // I just wanna see what this is lol
         uv_rotation: true,
         java_face_properties: false,
@@ -186,6 +188,7 @@ function setupCodec() {
                     uv_size: [Project.texture_width, Project.texture_height]
                 },
                 elements: [],
+                animations: [],
                 textures: []
             }
 
@@ -216,6 +219,11 @@ function setupCodec() {
                 if (compiled) model.elements.push(compiled);
             }
 
+            for (let animation of Animation.all) {
+                let compiled = compileAnimation(animation);
+                if (compiled) model.animations.push(compiled);
+            }
+
             return compileJSON(model, {
                 indentation: "  ",
                 final_newline: false
@@ -224,6 +232,7 @@ function setupCodec() {
         parse(model, path, args = {}) {
             let elements = [];
             let textures = [];
+            let animations = [];
             let meta = model.meta;
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
@@ -265,7 +274,11 @@ function setupCodec() {
                 add(element, 'root');
             }
 
-            return {elements, textures};
+            for (let animation of model.animations) {
+                animations.push(parseAnimation(animation));
+            }
+
+            return {elements, textures, animations};
         },
 
         async export(options) {

@@ -762,7 +762,7 @@ function compileMesh(element) {
             tris.push(makeTri(face));
         } else if (face.vertices.length === 4) {
             let sortedVertices = face.getSortedVertices();
-            // TODO: possible storage, store pair of [first-tri-index to order-type] instead of order type
+            // TODO: possible storage optimization, store pair of [first-tri-index to order-type] instead of order
             quads[tris.length] = [sortedVertices.indexOf(face.vertices[0]), sortedVertices.indexOf(face.vertices[1]), sortedVertices.indexOf(face.vertices[2])];
             tris.push(makeTri(new MeshFace(undefined, {
                 vertices: [sortedVertices[0], sortedVertices[1], sortedVertices[2]],
@@ -913,6 +913,33 @@ function compileGroup(element) {
     return ret;
 }
 
+function compileLocator(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        rotation: rotationToRadians(element.rotation),
+        ignore_inherited_scale: element.ignore_inherited_scale
+    };
+}
+
+function compileNullObject(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        ik_target: element.ik_target,
+        ik_source: element.ik_source,
+        lock_ik_target_rotation: element.lock_ik_target_rotation
+    };
+}
+
 function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
@@ -927,7 +954,246 @@ function compileElement(element) {
         return compileBoundingCapsule(element);
     } else if (element instanceof Group) {
         return compileGroup(element);
+    } else if (element instanceof Locator) {
+        return compileLocator(element);
+    } else if (element instanceof NullObject) {
+        return compileNullObject(element);
     }
+}
+function compileAnimation(animation) {
+    let timeline = {}
+    // console.log(animation);
+
+    for (let animatorUUID in animation.animators) {
+        let animator = animation.animators[animatorUUID];
+        for (let keyframe of animator.keyframes) {
+            let timeString = keyframe.time.toString();
+
+            // Get or return an empty TimelineEntry
+            let storeKeyframe = timeline[timeString];
+            if (!storeKeyframe) {
+                storeKeyframe = (timeline[timeString] = []);
+            }
+
+            let elementUUID = keyframe.animator.uuid;
+
+            let foundAnimator = findAnimator(elementUUID, storeKeyframe)
+            foundAnimator.keyframes.push({
+                channel: keyframe.channel,
+                ...storeDataPoints(keyframe.data_points, keyframe.channel),
+                interpolation: keyframe.interpolation
+            });
+        }
+    }
+
+    processInfo(timeline);
+
+    return {
+        meta: {
+            snapping: animation.snapping,
+            selected: animation.selected,
+            playing: animation.playing,
+            scope: animation.scope
+        },
+        name: animation.name,
+        uuid: animation.uuid,
+        length: animation.length,
+        timeline: timeline
+    }
+}
+
+function processInfo(timeline) {
+    // Holds "time" : index
+    let timeToIndexMap = {}
+    let indexToTimeMap = {}
+
+    // Create timeToIndexMap
+    let allTimes = []
+    for (let timeString in timeline) {
+        allTimes.push(timeString);
+    }
+
+    allTimes.sort((a, b) => parseFloat(a) - parseFloat(b));
+
+    let increment = 0;
+    for (let time of allTimes) {
+        timeToIndexMap[time] = increment;
+        indexToTimeMap[increment] = time;
+        increment++;
+    }
+
+    /*
+    {
+        "0": {
+            "uuid_0": 0,
+            "uuid_1": 1
+            inc: n
+        },
+        "1": {
+            "uuid_0": 0,
+            "uuid_1": 1,
+            inc: n
+        }
+    }
+     */
+    // Holds "time" : { "element" : index,    inc }
+    let timeElementToIndexMap = {}
+    for (let timeString in timeline) {
+        let timelineEntry = timeline[timeString];
+
+        for (let animator of timelineEntry) {
+            let element = animator.element;
+            let timeEntry = timeElementToIndexMap[timeString];
+            if (!timeEntry) {
+                timeEntry = {
+                    [element]: 0,
+                    inc: 0
+                }
+                timeElementToIndexMap[timeString] = timeEntry;
+            } else {
+                let elementEntry = timeEntry[element];
+                if (!elementEntry) {
+                    timeEntry.inc++;
+                    timeEntry[element] = timeEntry.inc;
+                } else {
+                    throw "found the same element " + element + " at " + timeString;
+                }
+            }
+        }
+    }
+
+    function lookupLastIndexByTime(element, timeString) {
+        let currentTimeIndex = timeToIndexMap[timeString];
+        if (currentTimeIndex === undefined)
+            throw "Time index not found for " + timeString;
+        if (currentTimeIndex <= 0)
+            return currentTimeIndex;
+        for (let i = currentTimeIndex - 1; i >= 0; i--) {
+            let a = timeElementToIndexMap[indexToTimeMap[i]]
+            if (a[element] !== undefined)
+                return i;
+        }
+        console.error("last not found for time " + timeString);
+        return currentTimeIndex;
+    }
+
+    function lookupNextIndexByTime(element, timeString) {
+        let currentTimeIndex = timeToIndexMap[timeString];
+        if (currentTimeIndex === undefined)
+            throw "Time index not found for " + timeString;
+        if (currentTimeIndex + 1 >= allTimes.length - 1)
+            return currentTimeIndex;
+        for (let i = currentTimeIndex + 1; i < allTimes.length; i++) {
+            let a = timeElementToIndexMap[indexToTimeMap[i]]
+            if (a[element] !== undefined)
+                return i;
+        }
+        console.error("next not found for time " + timeString);
+        return currentTimeIndex;
+    }
+
+    function lookupLastIndexByElement(element, timeString) {
+        let lastIndex = lookupLastIndexByTime(element, timeString);
+        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
+        return a[element];
+    }
+
+    function lookupNextIndexByElement(element, timeString) {
+        let lastIndex = lookupNextIndexByTime(element, timeString);
+        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
+        return a[element];
+    }
+
+    for (let timeString in timeline) {
+        let timelineEntry = timeline[timeString];
+
+        for (let animator of timelineEntry) {
+            let element = animator.element;
+            for (let keyframe of animator.keyframes) {
+                keyframe.info = [
+                    timeToIndexMap[timeString],
+                    lookupLastIndexByTime(element, timeString),
+                    lookupLastIndexByElement(element, timeString),
+                    lookupNextIndexByTime(element, timeString),
+                    lookupNextIndexByElement(element, timeString)
+                ];
+            }
+        }
+    }
+}
+
+function storeDataPoints(dataPoints, channel) {
+    if (channel === "particle") {
+        let values = [];
+
+        for (let point of dataPoints) {
+            values.push({
+                effect: point.effect,
+                locator: point.locator,
+                script: point.script,
+                file: point.file
+            });
+        }
+        return {values: values};
+    } else if (channel === "sound") {
+        let values = [];
+
+        for (let point of dataPoints) {
+            values.push({
+                effect: point.effect,
+                locator: point.locator,
+                file: point.file
+            });
+        }
+        return {values: values};
+    } else if (channel === "timeline") {
+        return {value: dataPoints[0].script};
+    } else if (channel === "position" || channel === "rotation" || channel === "scale") {
+        if (dataPoints.length === 1) {
+            return {
+                value: {
+                    x: dataPoints[0].x,
+                    y: dataPoints[0].y,
+                    z: dataPoints[0].z
+                }
+            }
+        } else if (dataPoints.length === 2) {
+            return {
+                pre: {
+                    x: dataPoints[0].x,
+                    y: dataPoints[0].y,
+                    z: dataPoints[0].z
+                },
+                post: {
+                    x: dataPoints[1].x,
+                    y: dataPoints[1].y,
+                    z: dataPoints[1].z
+                }
+            }
+        } else {
+            throw "Invalid datapoint length";
+        }
+    }
+}
+
+function findAnimator(elementUUID, storeKeyframe) {
+    let ret;
+    for (let animator of storeKeyframe) {
+        if (animator.element === elementUUID) {
+            ret = animator;
+            break;
+        }
+    }
+
+    if (!ret) {
+        ret = {
+            element: elementUUID,
+            keyframes: []
+        }
+        storeKeyframe.push(ret);
+    }
+
+    return ret;
 }
 function parseVec3(vec3) {
     return [vec3[0] * blockSize, vec3[1] * blockSize, vec3[2] * blockSize];
@@ -1002,13 +1268,13 @@ function parseMesh(element, textureMap) {
             uv[vertexKey(parseVec3(lastTri.vertices[quad[1]]))] = parseUv(lastTri.uvs[quad[1]]);
             uv[vertexKey(parseVec3(lastTri.vertices[quad[2]]))] = parseUv(lastTri.uvs[quad[2]]);
             uv[vertexKey(parseVec3(tri.vertices[2]))] = parseUv(tri.uvs[2]);
-            if (tri.texture) {
+            /*if (tri.texture) {
                 console.log(tri.vertices);
                 console.log(lastTri.vertices);
                 console.log(tri.uvs);
                 console.log(lastTri.uvs);
                 console.log(quad);
-            }
+            }*/
 
             mesh.faces["face_" + index] = new MeshFace(mesh, {
                 vertices: [
@@ -1193,6 +1459,33 @@ function parseGroup(element, textureMap) {
     return group;
 }
 
+function parseLocator(element) {
+    let meta = element.meta;
+    let locator = new Locator({name: meta.name, from: parseVec3(element.position)}, element.uuid);
+
+    locator.selected = meta.selected;
+    locator.visibility = meta.visibility;
+    locator.locked = meta.locked;
+    locator.rotation = rotationToDegrees(element.rotation);
+    locator.ignore_inherited_scale = element.ignore_inherited_scale;
+
+    return locator;
+}
+
+function parseNullObject(element) {
+    let meta = element.meta;
+    let locator = new NullObject({name: meta.name, position: parseVec3(element.position)}, element.uuid);
+
+    locator.selected = meta.selected;
+    locator.visibility = meta.visibility;
+    locator.locked = meta.locked;
+    locator.ik_target = element.ik_target;
+    locator.ik_source = element.ik_source;
+    locator.lock_ik_target_rotation = element.lock_ik_target_rotation;
+
+    return locator;
+}
+
 function parseElement(element, textureMap) {
     if (element.type === 'cube') {
         return parseCube(element, textureMap);
@@ -1206,8 +1499,91 @@ function parseElement(element, textureMap) {
         return parseBoundingCapsule(element);
     } else if (element.type === 'group') {
         return parseGroup(element, textureMap);
+    } else if (element.type === 'locator') {
+        return parseLocator(element);
+    } else if (element.type === 'null_object') {
+        return parseNullObject(element);
     }
     console.error("Tried to parse an unknown element type: " + element.type, element);
+}
+function parseAnimation(animation) {
+    let animationBase = new Blockbench.Animation();
+    animationBase.uuid = animation.uuid;
+    animationBase.name = animation.name;
+    animationBase.length = animation.length;
+
+    for (let timeKey in animation.timeline) {
+        let entry = animation.timeline[timeKey];
+        for (let animator of entry) {
+            let theAnimator = animationBase.animators[animator.element];
+            if (!theAnimator) {
+                let outlinerNode = getElementByUUID(animator.element, Outliner.root);
+                // No element associated means effects
+                if (!outlinerNode) {
+                    theAnimator = (animationBase.animators[animator.element] = new EffectAnimator(animationBase));
+                } else if (outlinerNode instanceof NullObject) {
+                    theAnimator = (animationBase.animators[animator.element] = new NullObjectAnimator(animator.element, animationBase, animation.name));
+                } else {
+                    theAnimator = (animationBase.animators[animator.element] = new BoneAnimator(animator.element, animationBase, animation.name));
+                }
+            }
+
+            for (let keyframe of animator.keyframes) {
+                theAnimator.addKeyframe({
+                    channel: keyframe.channel,
+                    data_points: parseDatapoints(keyframe),
+                    time: parseFloat(timeKey),
+                    interpolation: keyframe.interpolation
+                });
+            }
+        }
+    }
+
+    animationBase.add();
+    return animationBase;
+}
+
+function getElementByUUID(uuid, start) {
+    for (let element of start) {
+        if (element instanceof Group) {
+            let ret = getElementByUUID(uuid, element.children);
+            if (ret)
+                return ret;
+        }
+        if (element.uuid === uuid)
+            return element;
+    }
+    return null;
+}
+
+function parseDatapoints(keyframe) {
+    if (keyframe.channel === "particle") {
+        return keyframe.values;
+    } else if (keyframe.channel === "sound") {
+        return keyframe.values;
+    } else if (keyframe.channel === "timeline") {
+        return [{script: keyframe.value}];
+    } else if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
+        if (keyframe.value) {
+            return [{
+                x: keyframe.value.x,
+                y: keyframe.value.y,
+                z: keyframe.value.z
+            }];
+        } else if (keyframe.pre && keyframe.post) {
+            return [{
+                x: keyframe.pre.x,
+                y: keyframe.pre.y,
+                z: keyframe.pre.z
+            }, {
+                x: keyframe.post.x,
+                y: keyframe.post.y,
+                z: keyframe.post.z
+            }];
+        } else {
+            throw "Invalid datapoint";
+        }
+    }
 }
 function extractTextureKey(path) {
     if (!verifyTexture(path, false))
@@ -1323,7 +1699,7 @@ function setupFormat() {
         pbr: false,
         rotation_limit: false,
         rotation_snap: false,
-        euler_order: 'ZYX',
+        euler_order: 'XYZ',
         // I just wanna see what this is lol
         uv_rotation: true,
         java_face_properties: false,
@@ -1408,6 +1784,7 @@ function setupCodec() {
                     uv_size: [Project.texture_width, Project.texture_height]
                 },
                 elements: [],
+                animations: [],
                 textures: []
             }
 
@@ -1438,6 +1815,11 @@ function setupCodec() {
                 if (compiled) model.elements.push(compiled);
             }
 
+            for (let animation of Animation.all) {
+                let compiled = compileAnimation(animation);
+                if (compiled) model.animations.push(compiled);
+            }
+
             return compileJSON(model, {
                 indentation: "  ",
                 final_newline: false
@@ -1446,6 +1828,7 @@ function setupCodec() {
         parse(model, path, args = {}) {
             let elements = [];
             let textures = [];
+            let animations = [];
             let meta = model.meta;
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
@@ -1487,7 +1870,11 @@ function setupCodec() {
                 add(element, 'root');
             }
 
-            return {elements, textures};
+            for (let animation of model.animations) {
+                animations.push(parseAnimation(animation));
+            }
+
+            return {elements, textures, animations};
         },
 
         async export(options) {

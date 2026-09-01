@@ -78,7 +78,7 @@ function compileMesh(element) {
             tris.push(makeTri(face));
         } else if (face.vertices.length === 4) {
             let sortedVertices = face.getSortedVertices();
-            // TODO: possible storage, store pair of [first-tri-index to order-type] instead of order type
+            // TODO: possible storage optimization, store pair of [first-tri-index to order-type] instead of order
             quads[tris.length] = [sortedVertices.indexOf(face.vertices[0]), sortedVertices.indexOf(face.vertices[1]), sortedVertices.indexOf(face.vertices[2])];
             tris.push(makeTri(new MeshFace(undefined, {
                 vertices: [sortedVertices[0], sortedVertices[1], sortedVertices[2]],
@@ -229,6 +229,33 @@ function compileGroup(element) {
     return ret;
 }
 
+function compileLocator(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        rotation: rotationToRadians(element.rotation),
+        ignore_inherited_scale: element.ignore_inherited_scale
+    };
+}
+
+function compileNullObject(element) {
+    return {
+        type: element.type,
+        uuid: element.uuid,
+        meta: {
+            ...exportNode(element)
+        },
+        position: compileVec3(element.position),
+        ik_target: element.ik_target,
+        ik_source: element.ik_source,
+        lock_ik_target_rotation: element.lock_ik_target_rotation
+    };
+}
+
 function compileElement(element) {
     if (!element.export) return void 0;
     if (element instanceof Cube) {
@@ -243,5 +270,9 @@ function compileElement(element) {
         return compileBoundingCapsule(element);
     } else if (element instanceof Group) {
         return compileGroup(element);
+    } else if (element instanceof Locator) {
+        return compileLocator(element);
+    } else if (element instanceof NullObject) {
+        return compileNullObject(element);
     }
 }

@@ -71,13 +71,13 @@ function parseMesh(element, textureMap) {
             uv[vertexKey(parseVec3(lastTri.vertices[quad[1]]))] = parseUv(lastTri.uvs[quad[1]]);
             uv[vertexKey(parseVec3(lastTri.vertices[quad[2]]))] = parseUv(lastTri.uvs[quad[2]]);
             uv[vertexKey(parseVec3(tri.vertices[2]))] = parseUv(tri.uvs[2]);
-            if (tri.texture) {
+            /*if (tri.texture) {
                 console.log(tri.vertices);
                 console.log(lastTri.vertices);
                 console.log(tri.uvs);
                 console.log(lastTri.uvs);
                 console.log(quad);
-            }
+            }*/
 
             mesh.faces["face_" + index] = new MeshFace(mesh, {
                 vertices: [
@@ -262,6 +262,33 @@ function parseGroup(element, textureMap) {
     return group;
 }
 
+function parseLocator(element) {
+    let meta = element.meta;
+    let locator = new Locator({name: meta.name, from: parseVec3(element.position)}, element.uuid);
+
+    locator.selected = meta.selected;
+    locator.visibility = meta.visibility;
+    locator.locked = meta.locked;
+    locator.rotation = rotationToDegrees(element.rotation);
+    locator.ignore_inherited_scale = element.ignore_inherited_scale;
+
+    return locator;
+}
+
+function parseNullObject(element) {
+    let meta = element.meta;
+    let locator = new NullObject({name: meta.name, position: parseVec3(element.position)}, element.uuid);
+
+    locator.selected = meta.selected;
+    locator.visibility = meta.visibility;
+    locator.locked = meta.locked;
+    locator.ik_target = element.ik_target;
+    locator.ik_source = element.ik_source;
+    locator.lock_ik_target_rotation = element.lock_ik_target_rotation;
+
+    return locator;
+}
+
 function parseElement(element, textureMap) {
     if (element.type === 'cube') {
         return parseCube(element, textureMap);
@@ -275,6 +302,10 @@ function parseElement(element, textureMap) {
         return parseBoundingCapsule(element);
     } else if (element.type === 'group') {
         return parseGroup(element, textureMap);
+    } else if (element.type === 'locator') {
+        return parseLocator(element);
+    } else if (element.type === 'null_object') {
+        return parseNullObject(element);
     }
     console.error("Tried to parse an unknown element type: " + element.type, element);
 }
