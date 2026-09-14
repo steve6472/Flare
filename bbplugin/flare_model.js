@@ -10,8 +10,13 @@ let renderedObjects = [];
 const blockSize = 16;
 const FACE_NAMES = ['north', 'east', 'south', 'west', 'up', 'down'];
 const FORMAT_ID = 'flare_model';
+const JSON_INDENTATION = '    ';
 
 // TODO: automatically set UV Size for texture to its size
+
+function ensureNumber(input) {
+    return isNaN(Number(input)) ? input : Number(input);
+}
 
 let shapeProperty;
 let collisionRadiusProperty;
@@ -977,12 +982,19 @@ function compileAnimation(animation) {
 
             let elementUUID = keyframe.animator.uuid;
 
-            let foundAnimator = findAnimator(elementUUID, storeKeyframe)
-            foundAnimator.keyframes.push({
-                channel: keyframe.channel,
-                ...storeDataPoints(keyframe.data_points, keyframe.channel),
-                interpolation: keyframe.interpolation
-            });
+            let foundAnimator = findAnimator(elementUUID, storeKeyframe);
+            if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
+                foundAnimator.keyframes.push({
+                    channel: keyframe.channel,
+                    ...storeDataPoints(keyframe.data_points, keyframe.channel),
+                    interpolation: keyframe.interpolation
+                });
+            } else {
+                foundAnimator.keyframes.push({
+                    channel: keyframe.channel,
+                    ...storeDataPoints(keyframe.data_points, keyframe.channel)
+                });
+            }
         }
     }
 
@@ -996,7 +1008,8 @@ function compileAnimation(animation) {
             scope: animation.scope
         },
         name: animation.name,
-        uuid: animation.uuid,
+        // TODO: animation uuid is useless
+        // uuid: animation.uuid,
         length: animation.length,
         timeline: timeline
     }
@@ -1008,7 +1021,7 @@ function processInfo(timeline) {
     let indexToTimeMap = {}
 
     // Create timeToIndexMap
-    let allTimes = []
+    let allTimes = [];
     for (let timeString in timeline) {
         allTimes.push(timeString);
     }
@@ -1021,7 +1034,6 @@ function processInfo(timeline) {
         indexToTimeMap[increment] = time;
         increment++;
     }
-
     /*
     {
         "0": {
@@ -1066,6 +1078,7 @@ function processInfo(timeline) {
         let currentTimeIndex = timeToIndexMap[timeString];
         if (currentTimeIndex === undefined)
             throw "Time index not found for " + timeString;
+        // Handle first entry
         if (currentTimeIndex <= 0)
             return currentTimeIndex;
         for (let i = currentTimeIndex - 1; i >= 0; i--) {
@@ -1081,7 +1094,8 @@ function processInfo(timeline) {
         let currentTimeIndex = timeToIndexMap[timeString];
         if (currentTimeIndex === undefined)
             throw "Time index not found for " + timeString;
-        if (currentTimeIndex + 1 >= allTimes.length - 1)
+        // Handle last entry
+        if (currentTimeIndex + 1 >= allTimes.length)
             return currentTimeIndex;
         for (let i = currentTimeIndex + 1; i < allTimes.length; i++) {
             let a = timeElementToIndexMap[indexToTimeMap[i]]
@@ -1104,19 +1118,21 @@ function processInfo(timeline) {
         return a[element];
     }
 
-    for (let timeString in timeline) {
+    for (let timeString of allTimes) {
         let timelineEntry = timeline[timeString];
 
         for (let animator of timelineEntry) {
             let element = animator.element;
             for (let keyframe of animator.keyframes) {
-                keyframe.info = [
-                    timeToIndexMap[timeString],
-                    lookupLastIndexByTime(element, timeString),
-                    lookupLastIndexByElement(element, timeString),
-                    lookupNextIndexByTime(element, timeString),
-                    lookupNextIndexByElement(element, timeString)
-                ];
+                if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
+                    keyframe.info = [
+                        timeToIndexMap[timeString],
+                        lookupLastIndexByTime(element, timeString),
+                        lookupLastIndexByElement(element, timeString),
+                        lookupNextIndexByTime(element, timeString),
+                        lookupNextIndexByElement(element, timeString)
+                    ];
+                }
             }
         }
     }
@@ -1152,22 +1168,22 @@ function storeDataPoints(dataPoints, channel) {
         if (dataPoints.length === 1) {
             return {
                 value: {
-                    x: dataPoints[0].x,
-                    y: dataPoints[0].y,
-                    z: dataPoints[0].z
+                    x: ensureNumber(dataPoints[0].x),
+                    y: ensureNumber(dataPoints[0].y),
+                    z: ensureNumber(dataPoints[0].z)
                 }
             }
         } else if (dataPoints.length === 2) {
             return {
                 pre: {
-                    x: dataPoints[0].x,
-                    y: dataPoints[0].y,
-                    z: dataPoints[0].z
+                    x: ensureNumber(dataPoints[0].x),
+                    y: ensureNumber(dataPoints[0].y),
+                    z: ensureNumber(dataPoints[0].z)
                 },
                 post: {
-                    x: dataPoints[1].x,
-                    y: dataPoints[1].y,
-                    z: dataPoints[1].z
+                    x: ensureNumber(dataPoints[1].x),
+                    y: ensureNumber(dataPoints[1].y),
+                    z: ensureNumber(dataPoints[1].z)
                 }
             }
         } else {
@@ -1194,6 +1210,100 @@ function findAnimator(elementUUID, storeKeyframe) {
     }
 
     return ret;
+}
+function compileController(controller) {
+    console.log(controller);
+
+    let states = {};
+
+    for (let state of controller.states) {
+        let animations = {};
+        for (let animation of state.animations) {
+            // "blend_value" is actually a condition
+            animations[findAnimationFromUUID(animation.animation).name] = animation.blend_value;
+        }
+
+        let transitions = {};
+        for (let transition of state.transitions) {
+            // transitions.push({
+            //     condition: transition.condition,
+            //     target: transition.target,
+            //     uuid: transition.uuid
+            // });
+            transitions[findTargetState(transition.target, controller.states).name] = transition.condition;
+        }
+
+        let particles = [];
+        for (let particle of state.particles) {
+            particles.push({
+                bind_to_actor: particle.bind_to_actor,
+                effect: particle.effect,
+                file: particle.file,
+                locator: particle.locator,
+                pre_effect_script: particle.pre_effect_script
+            });
+        }
+
+        let sounds = [];
+        for (let sound of state.sounds) {
+            sounds.push({
+                effect: sound.effect,
+                file: sound.file
+            });
+        }
+
+        states[state.name] = {
+            blend_transition: state.blend_transition
+        }
+
+        if (state.animations?.length) {
+            states[state.name].animations = animations;
+        }
+
+        if (state.transitions?.length) {
+            states[state.name].transitions = transitions;
+        }
+
+        if (state.particles?.length) {
+            states[state.name].particles = particles;
+        }
+
+        if (state.sounds?.length) {
+            states[state.name].sounds = sounds;
+        }
+
+        if (state.on_entry?.length) {
+            states[state.name].on_entry = state.on_entry;
+        }
+
+        if (state.on_entry?.length) {
+            states[state.name].on_exit = state.on_exit;
+        }
+    }
+
+    return {
+        name: controller.name,
+        controller: {
+            initial_state: findTargetState(controller.initial_state, controller.states).name,
+            states: states
+        }
+    }
+}
+
+function findAnimationFromUUID(uuid) {
+    for (let animation of Animation.all) {
+        if (animation.uuid === uuid) {
+            return animation;
+        }
+    }
+}
+
+function findTargetState(uuid, states) {
+    for (let state of states) {
+        if (state.uuid === uuid) {
+            return state;
+        }
+    }
 }
 function parseVec3(vec3) {
     return [vec3[0] * blockSize, vec3[1] * blockSize, vec3[2] * blockSize];
@@ -1508,7 +1618,7 @@ function parseElement(element, textureMap) {
 }
 function parseAnimation(animation) {
     let animationBase = new Blockbench.Animation();
-    animationBase.uuid = animation.uuid;
+    // animationBase.uuid = animation.uuid;
     animationBase.name = animation.name;
     animationBase.length = animation.length;
 
@@ -1539,7 +1649,7 @@ function parseAnimation(animation) {
         }
     }
 
-    animationBase.add();
+    animationBase.add(false);
     return animationBase;
 }
 
@@ -1582,6 +1692,57 @@ function parseDatapoints(keyframe) {
             }];
         } else {
             throw "Invalid datapoint";
+        }
+    }
+}
+function parseController(controller, controllerName) {
+    console.log(controller);
+
+    let animationController = new AnimationController({
+        name: controllerName
+    });
+
+    for (let stateName in controller.states) {
+        let readState = controller.states[stateName];
+
+        let animations = [];
+        for (let animationName in readState.animations) {
+            animations.push({
+                [animationName]: readState.animations[animationName]
+            });
+        }
+
+        let transitions = [];
+        for (let stateName in readState.transitions) {
+            transitions.push({
+                [stateName]: readState.transitions[stateName]
+            });
+        }
+
+        let state = new AnimationControllerState(animationController, {
+            name: stateName,
+            animations: animations,
+            transitions: transitions,
+            sounds: readState.sounds ?? [],
+            particles: readState.particles ?? [],
+            on_entry: readState.on_entry ?? "",
+            on_exit: readState.on_exit ?? "",
+            blend_transition: readState.blend_transition
+        });
+
+        if (state.name === controller.initial_state) {
+            animationController.initial_state = state.uuid;
+        }
+    }
+
+    animationController.add(false);
+    return animationController;
+}
+
+function findAnimationFromName(name) {
+    for (let animation of Animation.all) {
+        if (animation.name === name) {
+            return animation;
         }
     }
 }
@@ -1785,6 +1946,7 @@ function setupCodec() {
                 },
                 elements: [],
                 animations: [],
+                controllers: {},
                 textures: []
             }
 
@@ -1820,8 +1982,15 @@ function setupCodec() {
                 if (compiled) model.animations.push(compiled);
             }
 
+            for (let controller of AnimationController.all) {
+                let compiled = compileController(controller);
+                if (compiled) {
+                    model.controllers[compiled.name] = compiled.controller;
+                }
+            }
+
             return compileJSON(model, {
-                indentation: "  ",
+                indentation: JSON_INDENTATION,
                 final_newline: false
             });
         },
@@ -1829,6 +1998,7 @@ function setupCodec() {
             let elements = [];
             let textures = [];
             let animations = [];
+            let controllers = [];
             let meta = model.meta;
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
@@ -1874,7 +2044,11 @@ function setupCodec() {
                 animations.push(parseAnimation(animation));
             }
 
-            return {elements, textures, animations};
+            for (let controller in model.controllers) {
+                controllers.push(parseController(model.controllers[controller], controller));
+            }
+
+            return {elements, textures, animations, controllers};
         },
 
         async export(options) {

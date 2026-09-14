@@ -15,12 +15,19 @@ function compileAnimation(animation) {
 
             let elementUUID = keyframe.animator.uuid;
 
-            let foundAnimator = findAnimator(elementUUID, storeKeyframe)
-            foundAnimator.keyframes.push({
-                channel: keyframe.channel,
-                ...storeDataPoints(keyframe.data_points, keyframe.channel),
-                interpolation: keyframe.interpolation
-            });
+            let foundAnimator = findAnimator(elementUUID, storeKeyframe);
+            if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
+                foundAnimator.keyframes.push({
+                    channel: keyframe.channel,
+                    ...storeDataPoints(keyframe.data_points, keyframe.channel),
+                    interpolation: keyframe.interpolation
+                });
+            } else {
+                foundAnimator.keyframes.push({
+                    channel: keyframe.channel,
+                    ...storeDataPoints(keyframe.data_points, keyframe.channel)
+                });
+            }
         }
     }
 
@@ -34,7 +41,8 @@ function compileAnimation(animation) {
             scope: animation.scope
         },
         name: animation.name,
-        uuid: animation.uuid,
+        // TODO: animation uuid is useless
+        // uuid: animation.uuid,
         length: animation.length,
         timeline: timeline
     }
@@ -46,7 +54,7 @@ function processInfo(timeline) {
     let indexToTimeMap = {}
 
     // Create timeToIndexMap
-    let allTimes = []
+    let allTimes = [];
     for (let timeString in timeline) {
         allTimes.push(timeString);
     }
@@ -59,7 +67,6 @@ function processInfo(timeline) {
         indexToTimeMap[increment] = time;
         increment++;
     }
-
     /*
     {
         "0": {
@@ -104,6 +111,7 @@ function processInfo(timeline) {
         let currentTimeIndex = timeToIndexMap[timeString];
         if (currentTimeIndex === undefined)
             throw "Time index not found for " + timeString;
+        // Handle first entry
         if (currentTimeIndex <= 0)
             return currentTimeIndex;
         for (let i = currentTimeIndex - 1; i >= 0; i--) {
@@ -119,7 +127,8 @@ function processInfo(timeline) {
         let currentTimeIndex = timeToIndexMap[timeString];
         if (currentTimeIndex === undefined)
             throw "Time index not found for " + timeString;
-        if (currentTimeIndex + 1 >= allTimes.length - 1)
+        // Handle last entry
+        if (currentTimeIndex + 1 >= allTimes.length)
             return currentTimeIndex;
         for (let i = currentTimeIndex + 1; i < allTimes.length; i++) {
             let a = timeElementToIndexMap[indexToTimeMap[i]]
@@ -142,19 +151,21 @@ function processInfo(timeline) {
         return a[element];
     }
 
-    for (let timeString in timeline) {
+    for (let timeString of allTimes) {
         let timelineEntry = timeline[timeString];
 
         for (let animator of timelineEntry) {
             let element = animator.element;
             for (let keyframe of animator.keyframes) {
-                keyframe.info = [
-                    timeToIndexMap[timeString],
-                    lookupLastIndexByTime(element, timeString),
-                    lookupLastIndexByElement(element, timeString),
-                    lookupNextIndexByTime(element, timeString),
-                    lookupNextIndexByElement(element, timeString)
-                ];
+                if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
+                    keyframe.info = [
+                        timeToIndexMap[timeString],
+                        lookupLastIndexByTime(element, timeString),
+                        lookupLastIndexByElement(element, timeString),
+                        lookupNextIndexByTime(element, timeString),
+                        lookupNextIndexByElement(element, timeString)
+                    ];
+                }
             }
         }
     }
@@ -190,22 +201,22 @@ function storeDataPoints(dataPoints, channel) {
         if (dataPoints.length === 1) {
             return {
                 value: {
-                    x: dataPoints[0].x,
-                    y: dataPoints[0].y,
-                    z: dataPoints[0].z
+                    x: ensureNumber(dataPoints[0].x),
+                    y: ensureNumber(dataPoints[0].y),
+                    z: ensureNumber(dataPoints[0].z)
                 }
             }
         } else if (dataPoints.length === 2) {
             return {
                 pre: {
-                    x: dataPoints[0].x,
-                    y: dataPoints[0].y,
-                    z: dataPoints[0].z
+                    x: ensureNumber(dataPoints[0].x),
+                    y: ensureNumber(dataPoints[0].y),
+                    z: ensureNumber(dataPoints[0].z)
                 },
                 post: {
-                    x: dataPoints[1].x,
-                    y: dataPoints[1].y,
-                    z: dataPoints[1].z
+                    x: ensureNumber(dataPoints[1].x),
+                    y: ensureNumber(dataPoints[1].y),
+                    z: ensureNumber(dataPoints[1].z)
                 }
             }
         } else {

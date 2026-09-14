@@ -1,6 +1,6 @@
 function parseAnimation(animation) {
     let animationBase = new Blockbench.Animation();
-    animationBase.uuid = animation.uuid;
+    // animationBase.uuid = animation.uuid;
     animationBase.name = animation.name;
     animationBase.length = animation.length;
 
@@ -31,7 +31,7 @@ function parseAnimation(animation) {
         }
     }
 
-    animationBase.add();
+    animationBase.add(false);
     return animationBase;
 }
 

@@ -10,8 +10,13 @@ let renderedObjects = [];
 const blockSize = 16;
 const FACE_NAMES = ['north', 'east', 'south', 'west', 'up', 'down'];
 const FORMAT_ID = 'flare_model';
+const JSON_INDENTATION = '    ';
 
 // TODO: automatically set UV Size for texture to its size
+
+function ensureNumber(input) {
+    return isNaN(Number(input)) ? input : Number(input);
+}
 
 //#include properties.js
 //#include elements.js
@@ -59,8 +64,10 @@ BBPlugin.register('flare_model', {
 //#include rendering.js
 //#include compile_elements.js
 //#include compile_animations.js
+//#include compile_controllers.js
 //#include parse_elements.js
 //#include parse_animations.js
+//#include parse_controllers.js
 //#include textures.js
 
 function setupFormat() {
@@ -189,6 +196,7 @@ function setupCodec() {
                 },
                 elements: [],
                 animations: [],
+                controllers: {},
                 textures: []
             }
 
@@ -224,8 +232,15 @@ function setupCodec() {
                 if (compiled) model.animations.push(compiled);
             }
 
+            for (let controller of AnimationController.all) {
+                let compiled = compileController(controller);
+                if (compiled) {
+                    model.controllers[compiled.name] = compiled.controller;
+                }
+            }
+
             return compileJSON(model, {
-                indentation: "  ",
+                indentation: JSON_INDENTATION,
                 final_newline: false
             });
         },
@@ -233,6 +248,7 @@ function setupCodec() {
             let elements = [];
             let textures = [];
             let animations = [];
+            let controllers = [];
             let meta = model.meta;
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
@@ -278,7 +294,11 @@ function setupCodec() {
                 animations.push(parseAnimation(animation));
             }
 
-            return {elements, textures, animations};
+            for (let controller in model.controllers) {
+                controllers.push(parseController(model.controllers[controller], controller));
+            }
+
+            return {elements, textures, animations, controllers};
         },
 
         async export(options) {
