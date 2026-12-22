@@ -1,37 +1,49 @@
 function compileAnimation(animation) {
-    let timeline = {}
-    // console.log(animation);
+    let animators = {}
 
     for (let animatorUUID in animation.animators) {
         let animator = animation.animators[animatorUUID];
+        let channels = {};
+        let hasTimelineEntry = false;
+
         for (let keyframe of animator.keyframes) {
             let timeString = keyframe.time.toString();
-
-            // Get or return an empty TimelineEntry
-            let storeKeyframe = timeline[timeString];
-            if (!storeKeyframe) {
-                storeKeyframe = (timeline[timeString] = []);
+            let channel = channels[keyframe.channel];
+            if (!channel) {
+                channel = (channels[keyframe.channel] = {});
             }
+            hasTimelineEntry = true;
 
-            let elementUUID = keyframe.animator.uuid;
-
-            let foundAnimator = findAnimator(elementUUID, storeKeyframe);
             if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
-                foundAnimator.keyframes.push({
-                    channel: keyframe.channel,
+                channel[timeString] = {
                     ...storeDataPoints(keyframe.data_points, keyframe.channel),
                     interpolation: keyframe.interpolation
-                });
+                };
+                if (keyframe.interpolation === "bezier") {
+                    channel[timeString]["bezier_data"] = {
+                        linked: keyframe.bezier_linked,
+                        left_time: keyframe.bezier_left_time,
+                        left_value: keyframe.bezier_left_value,
+                        right_time: keyframe.bezier_right_time,
+                        right_value: keyframe.bezier_right_value
+                    }
+                }
             } else {
-                foundAnimator.keyframes.push({
-                    channel: keyframe.channel,
+                channel[timeString] = {
                     ...storeDataPoints(keyframe.data_points, keyframe.channel)
-                });
+                };
             }
         }
-    }
 
-    processInfo(timeline);
+        if (!hasTimelineEntry)
+            continue;
+
+        animators[animatorUUID] = {
+            rotation_glbal: animator.rotation_glbal,
+            quaternion_interpolation: animator.quaternion_interpolation,
+            ...channels
+        };
+    }
 
     return {
         meta: {
@@ -41,133 +53,9 @@ function compileAnimation(animation) {
             scope: animation.scope
         },
         name: animation.name,
-        // TODO: animation uuid is useless
-        // uuid: animation.uuid,
         length: animation.length,
-        timeline: timeline
-    }
-}
-
-function processInfo(timeline) {
-    // Holds "time" : index
-    let timeToIndexMap = {}
-    let indexToTimeMap = {}
-
-    // Create timeToIndexMap
-    let allTimes = [];
-    for (let timeString in timeline) {
-        allTimes.push(timeString);
-    }
-
-    allTimes.sort((a, b) => parseFloat(a) - parseFloat(b));
-
-    let increment = 0;
-    for (let time of allTimes) {
-        timeToIndexMap[time] = increment;
-        indexToTimeMap[increment] = time;
-        increment++;
-    }
-    /*
-    {
-        "0": {
-            "uuid_0": 0,
-            "uuid_1": 1
-            inc: n
-        },
-        "1": {
-            "uuid_0": 0,
-            "uuid_1": 1,
-            inc: n
-        }
-    }
-     */
-    // Holds "time" : { "element" : index,    inc }
-    let timeElementToIndexMap = {}
-    for (let timeString in timeline) {
-        let timelineEntry = timeline[timeString];
-
-        for (let animator of timelineEntry) {
-            let element = animator.element;
-            let timeEntry = timeElementToIndexMap[timeString];
-            if (!timeEntry) {
-                timeEntry = {
-                    [element]: 0,
-                    inc: 0
-                }
-                timeElementToIndexMap[timeString] = timeEntry;
-            } else {
-                let elementEntry = timeEntry[element];
-                if (!elementEntry) {
-                    timeEntry.inc++;
-                    timeEntry[element] = timeEntry.inc;
-                } else {
-                    throw "found the same element " + element + " at " + timeString;
-                }
-            }
-        }
-    }
-
-    function lookupLastIndexByTime(element, timeString) {
-        let currentTimeIndex = timeToIndexMap[timeString];
-        if (currentTimeIndex === undefined)
-            throw "Time index not found for " + timeString;
-        // Handle first entry
-        if (currentTimeIndex <= 0)
-            return currentTimeIndex;
-        for (let i = currentTimeIndex - 1; i >= 0; i--) {
-            let a = timeElementToIndexMap[indexToTimeMap[i]]
-            if (a[element] !== undefined)
-                return i;
-        }
-        console.error("last not found for time " + timeString);
-        return currentTimeIndex;
-    }
-
-    function lookupNextIndexByTime(element, timeString) {
-        let currentTimeIndex = timeToIndexMap[timeString];
-        if (currentTimeIndex === undefined)
-            throw "Time index not found for " + timeString;
-        // Handle last entry
-        if (currentTimeIndex + 1 >= allTimes.length)
-            return currentTimeIndex;
-        for (let i = currentTimeIndex + 1; i < allTimes.length; i++) {
-            let a = timeElementToIndexMap[indexToTimeMap[i]]
-            if (a[element] !== undefined)
-                return i;
-        }
-        console.error("next not found for time " + timeString);
-        return currentTimeIndex;
-    }
-
-    function lookupLastIndexByElement(element, timeString) {
-        let lastIndex = lookupLastIndexByTime(element, timeString);
-        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
-        return a[element];
-    }
-
-    function lookupNextIndexByElement(element, timeString) {
-        let lastIndex = lookupNextIndexByTime(element, timeString);
-        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
-        return a[element];
-    }
-
-    for (let timeString of allTimes) {
-        let timelineEntry = timeline[timeString];
-
-        for (let animator of timelineEntry) {
-            let element = animator.element;
-            for (let keyframe of animator.keyframes) {
-                if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
-                    keyframe.info = [
-                        timeToIndexMap[timeString],
-                        lookupLastIndexByTime(element, timeString),
-                        lookupLastIndexByElement(element, timeString),
-                        lookupNextIndexByTime(element, timeString),
-                        lookupNextIndexByElement(element, timeString)
-                    ];
-                }
-            }
-        }
+        loop: animation.loop,
+        animators: animators
     }
 }
 
@@ -223,24 +111,4 @@ function storeDataPoints(dataPoints, channel) {
             throw "Invalid datapoint length";
         }
     }
-}
-
-function findAnimator(elementUUID, storeKeyframe) {
-    let ret;
-    for (let animator of storeKeyframe) {
-        if (animator.element === elementUUID) {
-            ret = animator;
-            break;
-        }
-    }
-
-    if (!ret) {
-        ret = {
-            element: elementUUID,
-            keyframes: []
-        }
-        storeKeyframe.push(ret);
-    }
-
-    return ret;
 }

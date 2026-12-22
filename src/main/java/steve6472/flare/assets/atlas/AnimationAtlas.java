@@ -58,7 +58,7 @@ public class AnimationAtlas extends Atlas
     {
         Texture texture = new Texture();
         texture.createTextureImageFromBufferedImage(setup.device(), image, setup.commands().commandPool, setup.graphicsQueue());
-        return new TextureSampler(texture, setup.device(), key(), VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, false);
+        return new TextureSampler(texture, setup.device(), VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, false);
     }
 
     @Override

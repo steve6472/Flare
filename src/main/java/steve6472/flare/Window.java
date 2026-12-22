@@ -38,7 +38,7 @@ public class Window
     {
         if (!glfwInit())
         {
-            throw new RuntimeException(ErrorCode.GLFW_INIT.format());
+            throw new RuntimeException("Cannot initialize GLFW");
         }
 
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -48,7 +48,7 @@ public class Window
 
         if (window == NULL)
         {
-            throw new RuntimeException(ErrorCode.WINDOW_CREATION.format());
+            throw new RuntimeException("Cannot create window");
         }
 
         createCallbacks();

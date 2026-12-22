@@ -269,7 +269,7 @@ public interface Pipelines
             .addShader(ShaderSPIRVUtils.ShaderKind.VERTEX_SHADER, "flare/shaders/skin.vert", VK_SHADER_STAGE_VERTEX_BIT)
             .addShader(ShaderSPIRVUtils.ShaderKind.FRAGMENT_SHADER, "flare/shaders/skin.frag", VK_SHADER_STAGE_FRAGMENT_BIT)
             .done()
-        .vertexInputInfo(Vertex.SKIN)
+        .vertexInputInfo(Vertex.ANIMATED_GROUP)
         .inputAssembly(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, false)
         .viewport()
             .viewportBounds(0.0f, extent.height(), extent.width(), -extent.height())
@@ -279,7 +279,8 @@ public interface Pipelines
             .done()
         .rasterization()
             .flags(false, false, false)
-            .polygonInfo(VK_POLYGON_MODE_FILL, VK_CULL_MODE_BACK_BIT, VK_FRONT_FACE_COUNTER_CLOCKWISE)
+        // TODO: here I changed the cull mode from VK_CULL_MODE_BACK_BIT **temporarily**
+            .polygonInfo(VK_POLYGON_MODE_FILL, VK_CULL_MODE_NONE, VK_FRONT_FACE_COUNTER_CLOCKWISE)
             .done()
         .multisampling()
             .sampleShading(false)

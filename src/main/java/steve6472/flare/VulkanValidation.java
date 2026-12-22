@@ -40,7 +40,7 @@ public final class VulkanValidation
     public static boolean checkValidationLayerSupport(Set<String> validationLayers)
     {
         if (validationLayers == null)
-            throw new RuntimeException(ErrorCode.VALIDATION_NOT_ENABLED.format());
+            throw new RuntimeException("Validation layers are not enabled");
 
         try (MemoryStack stack = MemoryStack.stackPush())
         {
@@ -152,7 +152,7 @@ public final class VulkanValidation
 
             if (createDebugUtilsMessengerEXT(instance, createInfo, null, pDebugMessenger) != VK13.VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.SETUP_DEBUG_MESSANGER.format());
+                throw new RuntimeException("Failed to set up debug messenger");
             }
 
             return pDebugMessenger.get(0);

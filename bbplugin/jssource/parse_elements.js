@@ -140,6 +140,7 @@ function parseCube(element, textureMap) {
 
         from: parseVec3(element.from),
         to: parseVec3(element.to),
+        inflate: element.inflate * blockSize,
         origin: parseVec3(element.origin),
         rotation: rotationToDegrees(element.rotation),
         faces: {}

@@ -39,7 +39,7 @@ public class PhysicalDevicePicker
 
             if (deviceCount.get(0) == 0)
             {
-                throw new RuntimeException(ErrorCode.NO_VULKAN_GPU.format());
+                throw new RuntimeException("Failed to find GPUs with Vulkan support");
             }
 
             PointerBuffer ppPhysicalDevices = stack.mallocPointer(deviceCount.get(0));
@@ -66,7 +66,7 @@ public class PhysicalDevicePicker
                 }
             }
 
-            throw new RuntimeException(ErrorCode.NO_SUITABLE_GPU.format());
+            throw new RuntimeException("Failed to find a suitable GPU");
         }
     }
 

@@ -3,29 +3,46 @@ function parseAnimation(animation) {
     // animationBase.uuid = animation.uuid;
     animationBase.name = animation.name;
     animationBase.length = animation.length;
+    animationBase.loop = animation.loop ?? "once";
 
-    for (let timeKey in animation.timeline) {
-        let entry = animation.timeline[timeKey];
-        for (let animator of entry) {
-            let theAnimator = animationBase.animators[animator.element];
-            if (!theAnimator) {
-                let outlinerNode = getElementByUUID(animator.element, Outliner.root);
-                // No element associated means effects
-                if (!outlinerNode) {
-                    theAnimator = (animationBase.animators[animator.element] = new EffectAnimator(animationBase));
-                } else if (outlinerNode instanceof NullObject) {
-                    theAnimator = (animationBase.animators[animator.element] = new NullObjectAnimator(animator.element, animationBase, animation.name));
-                } else {
-                    theAnimator = (animationBase.animators[animator.element] = new BoneAnimator(animator.element, animationBase, animation.name));
-                }
+    const channels = ["position", "rotation", "scale", "particle", "sound", "timeline"];
+
+    for (let elementUUID in animation.animators) {
+        let animator = animation.animators[elementUUID];
+        let theAnimator = animationBase.animators[elementUUID];
+        if (!theAnimator) {
+            let outlinerNode = getElementByUUID(elementUUID, Outliner.root);
+            // No element associated means effects
+            if (!outlinerNode) {
+                theAnimator = (animationBase.animators[elementUUID] = new EffectAnimator(animationBase));
+            } else if (outlinerNode instanceof NullObject) {
+                theAnimator = (animationBase.animators[elementUUID] = new NullObjectAnimator(elementUUID, animationBase, animation.name));
+            } else {
+                theAnimator = (animationBase.animators[elementUUID] = new BoneAnimator(elementUUID, animationBase, animation.name));
+            }
+        }
+
+        for (let channel of channels) {
+            let channelObj = animator[channel];
+            if (!channelObj) {
+                continue;
             }
 
-            for (let keyframe of animator.keyframes) {
+            for (let time in channelObj) {
+                let entry = channelObj[time];
                 theAnimator.addKeyframe({
-                    channel: keyframe.channel,
-                    data_points: parseDatapoints(keyframe),
-                    time: parseFloat(timeKey),
-                    interpolation: keyframe.interpolation
+                    channel: channel,
+                    data_points: parseDatapoints({
+                        channel: channel,
+                        ...entry
+                    }),
+                    time: parseFloat(time),
+                    interpolation: entry.interpolation,
+                    bezier_linked: entry.bezier_data?.linked,
+                    bezier_left_time: entry.bezier_data?.left_time,
+                    bezier_left_value: entry.bezier_data?.left_value,
+                    bezier_right_time: entry.bezier_data?.right_time,
+                    bezier_right_value: entry.bezier_data?.right_value,
                 });
             }
         }

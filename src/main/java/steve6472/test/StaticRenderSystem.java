@@ -4,8 +4,10 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import steve6472.core.registry.Holder;
+import steve6472.core.registry.Key;
 import steve6472.flare.assets.model.Model;
-import steve6472.flare.assets.model.blockbench.ErrorModel;
+import steve6472.flare.assets.model.ErrorModel;
+import steve6472.flare.assets.model.VkModel;
 import steve6472.flare.core.FrameInfo;
 import steve6472.flare.registry.BuiltInFlareRegistries;
 import steve6472.flare.render.SBOTransfromArray;
@@ -26,38 +28,76 @@ public class StaticRenderSystem extends StaticModelRenderImpl
     private record Entity(int modelIndex, Vector3f position, Vector3f scale, Quaternionf rotation) {}
     private final List<Entity> entities = new ArrayList<>(4);
 
-    private Model getModel(String testId)
+    private VkModel getModel(String testId)
     {
-        Optional<Holder.Reference<Model>> modelReference = BuiltInFlareRegistries.STATIC_MODEL.get(TestApp.key(testId));
+        return getModel(TestApp.key(testId));
+    }
+
+    private VkModel getModel(Key key)
+    {
+        Optional<Holder.Reference<Model>> modelReference = BuiltInFlareRegistries.MODEL.get(key);
         if (modelReference.isPresent())
         {
-            return modelReference.get().value();
+            return modelReference.get().value().asStatic().orElse(null);
         } else
         {
-            return ErrorModel.VK_STATIC_INSTANCE;
+            return ErrorModel.VK_INSTANCE.asStatic().orElseThrow();
         }
     }
 
-    @Override
-    protected void init(SBOTransfromArray<Model> transfromArray)
+    private SBOTransfromArray<VkModel>.Area addArea(SBOTransfromArray<VkModel> transfromArray, String testId)
     {
-        entities.clear();
+        VkModel model = getModel(testId);
+        if (model == null)
+            return null;
 
-        var ball = transfromArray.addArea(getModel("blockbench/static/ball"));
-        var cube = transfromArray.addArea(getModel("blockbench/static/cube"));
-        var pebble = transfromArray.addArea(getModel("blockbench/static/mesh_pebble"));
-        var rainbowInAPot = transfromArray.addArea(getModel("blockbench/static/rainbow_in_a_pot"));
-        var fire = transfromArray.addArea(getModel("blockbench/static/fire"));
+        return transfromArray.addArea(model);
+    }
 
-        entities.add(new Entity(ball.index(), new Vector3f(2, 0, 0), new Vector3f(1.0f), new Quaternionf()));
-        entities.add(new Entity(cube.index(), new Vector3f(4, 0, 0), new Vector3f(1.0f), new Quaternionf()));
-        entities.add(new Entity(pebble.index(), new Vector3f(6, 0, 0), new Vector3f(1.0f), new Quaternionf()));
-        entities.add(new Entity(rainbowInAPot.index(), new Vector3f(8, 0, 0), new Vector3f(1.0f), new Quaternionf()));
-        entities.add(new Entity(fire.index(), new Vector3f(10, 0, 0), new Vector3f(1.0f), new Quaternionf()));
+    private SBOTransfromArray<VkModel>.Area addArea(SBOTransfromArray<VkModel> transfromArray, Key key)
+    {
+        VkModel model = getModel(key);
+        if (model == null)
+            return null;
+
+        return transfromArray.addArea(model);
+    }
+
+    private void addEntity(SBOTransfromArray<VkModel>.Area area, Vector3f position, Vector3f scale, Quaternionf rotation)
+    {
+        if (area == null)
+            return;
+        entities.add(new Entity(area.index(), position, scale, rotation));
     }
 
     @Override
-    public void updateTransformArray(SBOTransfromArray<Model> transfromArray, FrameInfo frameInfo)
+    protected void init(SBOTransfromArray<VkModel> transfromArray)
+    {
+        entities.clear();
+
+        var ball = addArea(transfromArray, "ball");
+        var cube = addArea(transfromArray, "cube");
+        var pebble = addArea(transfromArray, "mesh_pebble");
+        var rainbowInAPot = addArea(transfromArray, "rainbow_in_a_pot");
+        var fire = addArea(transfromArray, "fire");
+
+//        var testAnim = addArea(transfromArray, "anim/test_anim");
+//        var testAnim = addArea(transfromArray, TestApp.workshopKey("dead_traveler_skeleton"));
+        var testAnim = addArea(transfromArray, TestApp.workshopKey("rot_test"));
+//        var translation = addArea(transfromArray, "anim/translation");
+//        var translation = addArea(transfromArray, "anim/debug_model_rotations");
+
+        addEntity(ball, new Vector3f(2, 0, 0), new Vector3f(1.0f), new Quaternionf());
+        addEntity(cube, new Vector3f(4, 0, 0), new Vector3f(1.0f), new Quaternionf());
+        addEntity(pebble, new Vector3f(6, 0, 0), new Vector3f(1.0f), new Quaternionf());
+        addEntity(rainbowInAPot, new Vector3f(8, 0, 0), new Vector3f(1.0f), new Quaternionf());
+        addEntity(fire, new Vector3f(10, 0, 0), new Vector3f(1.0f), new Quaternionf());
+//        addEntity(testAnim, new Vector3f(0, 0, 0), new Vector3f(1.0f), new Quaternionf());
+//        addEntity(translation, new Vector3f(0, 0, 0), new Vector3f(1.0f), new Quaternionf());
+    }
+
+    @Override
+    public void updateTransformArray(SBOTransfromArray<VkModel> transfromArray, FrameInfo frameInfo)
     {
         transfromArray.sort(entities, a -> a.modelIndex);
         var lastArea = transfromArray.getAreaByIndex(0);

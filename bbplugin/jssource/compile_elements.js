@@ -163,7 +163,7 @@ function compileCube(element) {
         },
         from: compileVec3(element.from),
         to: compileVec3(element.to),
-        inflate: element.inflate,
+        inflate: element.inflate / blockSize,
         origin: compileVec3(element.origin),
         rotation: rotationToRadians(element.rotation),
         faces: compileFaces(element.faces)

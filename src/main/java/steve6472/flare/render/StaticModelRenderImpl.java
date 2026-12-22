@@ -1,6 +1,7 @@
 package steve6472.flare.render;
 
 import steve6472.flare.assets.model.Model;
+import steve6472.flare.assets.model.VkModel;
 import steve6472.flare.core.FrameInfo;
 
 /**
@@ -10,7 +11,7 @@ import steve6472.flare.core.FrameInfo;
  */
 public abstract class StaticModelRenderImpl
 {
-    protected abstract void init(SBOTransfromArray<Model> transfromArray);
+    protected abstract void init(SBOTransfromArray<VkModel> transfromArray);
 
-    public abstract void updateTransformArray(SBOTransfromArray<Model> transfromArray, FrameInfo frameInfo);
+    public abstract void updateTransformArray(SBOTransfromArray<VkModel> transfromArray, FrameInfo frameInfo);
 }

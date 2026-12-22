@@ -1,0 +1,221 @@
+{
+    "meta": {
+        "uv_size": [16, 16]
+    },
+    "elements": [
+        {
+            "type": "group",
+            "uuid": "6fe7d5a4-e2f5-dfc2-f51d-f3c75ba7a444",
+            "meta": {
+                "name": "xy4",
+                "color": 0,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "isOpen": true
+            },
+            "origin": [0, 0.5, 0],
+            "rotation": [0, 0, 0],
+            "elements": [
+                {
+                    "type": "cube",
+                    "uuid": "4dd5dc00-5dbe-d241-4e41-a5c8de99d208",
+                    "meta": {
+                        "name": "cube",
+                        "color": 1,
+                        "locked": false,
+                        "visibility": true,
+                        "selected": false,
+                        "box_uv": false,
+                        "autouv": 0
+                    },
+                    "from": [-0.5, 0, -0.5],
+                    "to": [0.5, 1, 0.5],
+                    "inflate": 0,
+                    "origin": [0, 0.5, 0],
+                    "rotation": [0, 0, 0],
+                    "faces": {
+                        "north": {
+                            "uv": [0, 0, 0.25, 0.25],
+                            "texture": "test:debug_model_rotations"
+                        },
+                        "east": {
+                            "uv": [0, 0.25, 0.25, 0.5],
+                            "texture": "test:debug_model_rotations"
+                        },
+                        "south": {
+                            "uv": [0.25, 0, 0.5, 0.25],
+                            "texture": "test:debug_model_rotations"
+                        },
+                        "west": {
+                            "uv": [0.25, 0.25, 0.5, 0.5],
+                            "texture": "test:debug_model_rotations"
+                        },
+                        "up": {
+                            "uv": [0.25, 0.75, 0, 0.5],
+                            "texture": "test:debug_model_rotations"
+                        },
+                        "down": {
+                            "uv": [0.75, 0, 0.5, 0.25],
+                            "texture": "test:debug_model_rotations"
+                        }
+                    }
+                },
+                {
+                    "type": "group",
+                    "uuid": "c377f4c5-0d73-113a-2cc4-e2d8af12f7d8",
+                    "meta": {
+                        "name": "xy21",
+                        "color": 0,
+                        "locked": false,
+                        "visibility": true,
+                        "selected": false,
+                        "isOpen": true
+                    },
+                    "origin": [0, 1.5, 0],
+                    "rotation": [0, 0, 0],
+                    "elements": [
+                        {
+                            "type": "cube",
+                            "uuid": "3ee8bc6c-0032-35f3-f793-cd331ddcf97b",
+                            "meta": {
+                                "name": "cube",
+                                "color": 1,
+                                "locked": false,
+                                "visibility": true,
+                                "selected": false,
+                                "box_uv": false,
+                                "autouv": 0
+                            },
+                            "from": [-0.5, 1, -0.5],
+                            "to": [0.5, 2, 0.5],
+                            "inflate": 0,
+                            "origin": [0, 1.5, 0],
+                            "rotation": [0, 0, 0],
+                            "faces": {
+                                "north": {
+                                    "uv": [0, 0, 0.25, 0.25],
+                                    "texture": "test:debug_model_rotations"
+                                },
+                                "east": {
+                                    "uv": [0, 0.25, 0.25, 0.5],
+                                    "texture": "test:debug_model_rotations"
+                                },
+                                "south": {
+                                    "uv": [0.25, 0, 0.5, 0.25],
+                                    "texture": "test:debug_model_rotations"
+                                },
+                                "west": {
+                                    "uv": [0.25, 0.25, 0.5, 0.5],
+                                    "texture": "test:debug_model_rotations"
+                                },
+                                "up": {
+                                    "uv": [0.25, 0.75, 0, 0.5],
+                                    "texture": "test:debug_model_rotations"
+                                },
+                                "down": {
+                                    "uv": [0.75, 0, 0.5, 0.25],
+                                    "texture": "test:debug_model_rotations"
+                                }
+                            }
+                        },
+                        {
+                            "type": "locator",
+                            "uuid": "3bdfd01b-978c-1b14-8fae-6157bf0d4f92",
+                            "meta": {
+                                "name": "locator",
+                                "locked": false,
+                                "visibility": true,
+                                "selected": true
+                            },
+                            "position": [0, 1.5, -0.5],
+                            "rotation": [0, 0, 0],
+                            "ignore_inherited_scale": false
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "animations": [
+        {
+            "meta": {
+                "snapping": 100,
+                "selected": true,
+                "playing": true,
+                "scope": 0
+            },
+            "name": "animation0",
+            "length": 3,
+            "loop": "once",
+            "animators": {
+                "6fe7d5a4-e2f5-dfc2-f51d-f3c75ba7a444": {
+                    "quaternion_interpolation": false,
+                    "rotation": {
+                        "0": {
+                            "value": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0
+                            },
+                            "interpolation": "linear"
+                        },
+                        "3": {
+                            "value": {
+                                "x": -360,
+                                "y": -360,
+                                "z": 360
+                            },
+                            "interpolation": "linear"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "meta": {
+                "snapping": 100,
+                "selected": false,
+                "playing": false,
+                "scope": 0
+            },
+            "name": "animation1",
+            "length": 1,
+            "loop": "once",
+            "animators": {
+                "6fe7d5a4-e2f5-dfc2-f51d-f3c75ba7a444": {
+                    "quaternion_interpolation": false,
+                    "rotation": {
+                        "0": {
+                            "value": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0
+                            },
+                            "interpolation": "linear"
+                        },
+                        "1": {
+                            "value": {
+                                "x": 0,
+                                "y": -360,
+                                "z": 0
+                            },
+                            "interpolation": "linear"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "controllers": {},
+    "textures": [
+        {
+            "key": "test:debug_model_rotations",
+            "path": "C:\\storage\\Flare\\modules\\test\\test\\textures\\model\\debug_model_rotations.png",
+            "uuid": "bad164cb-7ad5-5fdb-092b-a6f70712d41a",
+            "name": "debug_model_rotations.png",
+            "uv_width": 64,
+            "uv_height": 64
+        }
+    ]
+}

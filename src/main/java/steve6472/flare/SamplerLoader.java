@@ -44,40 +44,12 @@ public final class SamplerLoader
     public static void loadSamplers(Registry<TextureSampler> registry, VkSetup setup)
     {
         Profiler profiler = FlareProfiler.frame();
-        profiler.push("iterateAtlases");
-
-        /*
-        BuiltInFlareRegistries.ATLAS.listElements().forEach(ref -> {
-            profiler.push(ref.key().resource().toString());
-            Atlas atlas = ref.value();
-            profiler.push("createTexture");
-            Pair<ImagePacker, TextureSampler> pair = SpriteLoader.createTexture(atlas, setup);
-
-            profiler.popPush("fixModels");
-            if (atlas.key().equals(FlareConstants.ATLAS_BLOCKBENCH))
-            {
-                LOGGER.severe("------------------------------");
-                LOGGER.severe("Move model fixing right after DYNAMIC registries are loaded");
-                LOGGER.severe("------------------------------");
-                BlockbenchLoader.fixModelUvs(pair.getFirst());
-            }
-
-            if (VisualSettings.GENERATE_STARTUP_ATLAS_DATA.get())
-            {
-                Debug.generateFromAtlasAndImagePacker(debugAtlasFolder, atlas, pair.getFirst());
-            }
-
-            atlas.sampler = Registry.registerForHolder(registry, pair.getSecond().key(), pair.getSecond());
-            profiler.pop();
-            profiler.pop();
-        });*/
-
-        profiler.popPush("loadSamplers");
+        profiler.push("loadSamplers");
         SAMPLER_LOADERS.forEach(loader ->
         {
             profiler.push(loader.key().toString());
             TextureSampler sampler = loader.loader().apply(setup);
-            var holder = Registry.registerForHolder(registry, sampler.key(), sampler);
+            var holder = Registry.registerForHolder(registry, loader.key(), sampler);
             loader.callback.accept(holder);
             profiler.pop();
         });

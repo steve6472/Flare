@@ -53,7 +53,7 @@ public final class VulkanUtil
 
             if (vkCreateBuffer(device, bufferInfo, null, pBuffer) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.VERTEX_BUFFER_CREATION.format());
+                throw new RuntimeException("Failed to create vertex buffer");
             }
 
             VkMemoryRequirements memRequirements = VkMemoryRequirements.malloc(stack);
@@ -66,7 +66,7 @@ public final class VulkanUtil
 
             if (vkAllocateMemory(device, allocInfo, null, pBufferMemory) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.VERTEX_BUFFER_ALLOCATION.format());
+                throw new RuntimeException("Failed to allocate vertex buffer memory");
             }
 
             vkBindBufferMemory(device, pBuffer.get(0), pBufferMemory.get(0), 0);
@@ -88,7 +88,7 @@ public final class VulkanUtil
             }
         }
 
-        throw new RuntimeException(ErrorCode.FIND_MEMORY_TYPE.format());
+        throw new RuntimeException("Failed to find suitable memory type");
     }
 
     public static void copyBuffer(Commands commands, VkDevice device, VkQueue graphicsQueue, long srcBuffer, long dstBuffer, long size)
@@ -123,7 +123,7 @@ public final class VulkanUtil
 
             if (vkQueueSubmit(graphicsQueue, submitInfo, VK_NULL_HANDLE) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.SUBMIT_COPY_COMMAND_BUFFER.format());
+                throw new RuntimeException("Failed to submit copy command buffer");
             }
 
             vkQueueWaitIdle(graphicsQueue);

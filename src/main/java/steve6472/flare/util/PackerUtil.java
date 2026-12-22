@@ -2,7 +2,7 @@ package steve6472.flare.util;
 
 import steve6472.core.util.ImagePacker;
 import steve6472.flare.FlareConstants;
-import steve6472.flare.assets.model.blockbench.ErrorModel;
+import steve6472.flare.assets.model.ErrorModel;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;

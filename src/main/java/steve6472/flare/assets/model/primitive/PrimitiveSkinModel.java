@@ -2,8 +2,6 @@ package steve6472.flare.assets.model.primitive;
 
 import org.joml.Vector2f;
 import org.joml.Vector3f;
-import steve6472.flare.assets.model.blockbench.LoadedModel;
-import steve6472.flare.assets.model.blockbench.SkinData;
 import steve6472.flare.struct.Struct;
 import steve6472.flare.struct.type.StructVertex;
 
@@ -18,17 +16,11 @@ import java.util.List;
 public class PrimitiveSkinModel extends PrimitiveStaticModel
 {
     public List<Integer> transformationIndicies;
-    public List<LocatorData> locatorNames;
-    public SkinData skinData;
-    LoadedModel model;
 
-    public PrimitiveSkinModel(StructVertex vertexType, LoadedModel model)
+    public PrimitiveSkinModel(StructVertex vertexType)
     {
         super(vertexType);
-        this.model = model;
         transformationIndicies = new ArrayList<>();
-        locatorNames = new ArrayList<>();
-        skinData = new SkinData();
     }
 
     @Override
@@ -48,6 +40,4 @@ public class PrimitiveSkinModel extends PrimitiveStaticModel
         }
         return vertices;
     }
-
-    public record LocatorData(int transformIndex, UUID uuid, String name, Vector3f position) {}
 }

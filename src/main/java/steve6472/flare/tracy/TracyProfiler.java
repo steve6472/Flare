@@ -15,6 +15,7 @@ import java.util.Set;
 public class TracyProfiler implements Profiler
 {
     private static final StackWalker STACK_WALKER = StackWalker.getInstance(Set.of(StackWalker.Option.RETAIN_CLASS_REFERENCE), 5);
+    public static boolean STACK_TRACE = false;
 
     private final String name;
     private final int color;
@@ -42,17 +43,20 @@ public class TracyProfiler implements Profiler
     @Override
     public void push(String name, int color)
     {
-        Optional<StackWalker.StackFrame> optional = STACK_WALKER.walk(stream -> stream.filter(frame -> frame.getDeclaringClass() != TracyProfiler.class).findFirst());
-
         int lineNumber = 0;
         String fileName = "", methodName = "";
 
-        if (optional.isPresent())
+        if (STACK_TRACE)
         {
-            StackWalker.StackFrame frame = optional.get();
-            lineNumber = frame.getLineNumber();
-            fileName = frame.getFileName();
-            methodName = frame.getMethodName();
+            Optional<StackWalker.StackFrame> optional = STACK_WALKER.walk(stream -> stream.filter(frame -> frame.getDeclaringClass() != TracyProfiler.class).findFirst());
+
+            if (optional.isPresent())
+            {
+                StackWalker.StackFrame frame = optional.get();
+                lineNumber = frame.getLineNumber();
+                fileName = frame.getFileName();
+                methodName = frame.getMethodName();
+            }
         }
 
         long handle = Tracy.allocSourceLocation(lineNumber, fileName, methodName, name, color);

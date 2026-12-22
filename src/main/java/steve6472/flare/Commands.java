@@ -35,7 +35,7 @@ public class Commands
 
             if (vkCreateCommandPool(device, poolInfo, null, pCommandPool) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.COMMAND_POOL_CREATION.format());
+                throw new RuntimeException("Failed to create command pool");
             }
 
             commandPool = pCommandPool.get(0);
@@ -59,7 +59,7 @@ public class Commands
 
             if (vkAllocateCommandBuffers(device, allocInfo, pCommandBuffers) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.COMMAND_BUFFER_ALLOCATION.format());
+                throw new RuntimeException("Failed to allocate command buffers");
             }
 
             for (int i = 0; i < commandBuffersCount; i++)

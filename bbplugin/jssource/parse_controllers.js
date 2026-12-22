@@ -1,5 +1,5 @@
 function parseController(controller, controllerName) {
-    console.log(controller);
+    //console.log(controller);
 
     let animationController = new AnimationController({
         name: controllerName

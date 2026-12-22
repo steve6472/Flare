@@ -3,8 +3,6 @@ package steve6472.flare.assets;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkSamplerCreateInfo;
-import steve6472.core.registry.Key;
-import steve6472.core.registry.Keyable;
 import steve6472.flare.VulkanUtil;
 
 import java.nio.LongBuffer;
@@ -16,27 +14,24 @@ import static org.lwjgl.vulkan.VK10.*;
  * Date: 9/7/2024
  * Project: Flare <br>
  */
-public class TextureSampler implements Keyable
+public class TextureSampler
 {
     public long textureImageView;
     public long textureSampler;
     public Texture texture;
-    private final Key key;
 
-    public TextureSampler(Key key)
+    public TextureSampler()
     {
-        this.key = key;
     }
 
-    public TextureSampler(Texture texture, VkDevice device, Key key)
+    public TextureSampler(Texture texture, VkDevice device)
     {
-        this(texture, device, key, VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_LINEAR, true);
+        this(texture, device, VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_LINEAR, true);
     }
 
-    public TextureSampler(Texture texture, VkDevice device, Key key, int filter, int mipmapMode, boolean anisotropy)
+    public TextureSampler(Texture texture, VkDevice device, int filter, int mipmapMode, boolean anisotropy)
     {
         this.texture = texture;
-        this.key = key;
         textureImageView = createImageView(device);
         textureSampler = createSampler(device, filter, mipmapMode, anisotropy);
     }
@@ -87,11 +82,5 @@ public class TextureSampler implements Keyable
     public String toString()
     {
         return "TextureSampler{" + "textureImageView=" + textureImageView + ", textureSampler=" + textureSampler + ", texture=" + texture + '}';
-    }
-
-    @Override
-    public Key key()
-    {
-        return key;
     }
 }

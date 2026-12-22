@@ -11,7 +11,7 @@ import steve6472.core.registry.Key;
 import steve6472.core.util.GsonUtil;
 import steve6472.flare.FlareConstants;
 import steve6472.flare.assets.atlas.source.SourceResult;
-import steve6472.flare.assets.model.blockbench.ErrorModel;
+import steve6472.flare.assets.model.ErrorModel;
 import steve6472.flare.ui.textures.SpriteData;
 import steve6472.flare.ui.textures.SpriteEntry;
 import steve6472.flare.ui.textures.animation.SpriteAnimation;

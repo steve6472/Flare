@@ -143,7 +143,7 @@ public class MasterRenderer
         profiler.popPush("beginCommandBuffer");
         if (vkBeginCommandBuffer(commandBuffer, beginInfo) != VK_SUCCESS)
         {
-            throw new RuntimeException(ErrorCode.BEGIN_COMMAND_RECORDING.format());
+            throw new RuntimeException("Failed to begin recording command buffer");
         }
 
         profiler.pop();
@@ -162,7 +162,7 @@ public class MasterRenderer
 
         if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS)
         {
-            throw new RuntimeException(ErrorCode.END_COMMAND_RECORDING.format());
+            throw new RuntimeException("Failed to record command buffer");
         }
 
         int vkResult = swapChain.submitCommandBuffers(device, graphicsQueue, presentQueue, commandBuffer, pImageIndex, stack, thisFrame);

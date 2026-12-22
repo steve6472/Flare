@@ -173,7 +173,7 @@ public class SwapChain
 
             if (vkCreateSwapchainKHR(device, createInfo, null, pSwapChain) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.SWAP_CHAIN_CREATION.format());
+                throw new RuntimeException("Failed to create swap chain");
             }
 
             swapChain = pSwapChain.get(0);
@@ -273,7 +273,7 @@ public class SwapChain
 
             if (vkCreateRenderPass(device, renderPassInfo, null, pRenderPass) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.RENDER_PASS_CREATION.format());
+                throw new RuntimeException("Failed to create render pass");
             }
 
             renderPass = pRenderPass.get(0);
@@ -315,7 +315,7 @@ public class SwapChain
 
                 if (vkCreateFramebuffer(device, framebufferInfo, null, pFramebuffer) != VK_SUCCESS)
                 {
-                    throw new RuntimeException(ErrorCode.CREATE_FRAMEBUFFER.format());
+                    throw new RuntimeException("Failed to create framebuffer");
                 }
 
                 swapChainFramebuffers.add(pFramebuffer.get(0));

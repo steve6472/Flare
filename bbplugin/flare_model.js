@@ -3,6 +3,7 @@ let codec;
 let addTextureEvent;
 let onRenderFrameEvent;
 let switchProjectEvent;
+let onConvertEvent;
 
 let renderedObjects = [];
 
@@ -16,6 +17,10 @@ const JSON_INDENTATION = '    ';
 
 function ensureNumber(input) {
     return isNaN(Number(input)) ? input : Number(input);
+}
+
+function isNumber(n) {
+    return !isNaN(parseFloat(n)) && !isNaN(n - 0);
 }
 
 let shapeProperty;
@@ -614,6 +619,66 @@ BBPlugin.register('flare_model', {
             'select_project',
             () => clearRender()
         );
+        onConvertEvent = Blockbench.on(
+            'convert_format',
+            (event) => {
+                if (event.old_format.euler_order !== 'ZYX' || event.format.euler_order !== 'XYZ')
+                    return;
+
+                function fixElementRotation(element) {
+                    let rotation_euler = new THREE.Euler(0, 0, 0, 'ZYX').fromArray(element.rotation.map(Math.degToRad));
+                    rotation_euler.reorder('XYZ');
+                    element.rotation.V3_set(rotation_euler.toArray().map(r => Math.roundTo(Math.radToDeg(r), 4)));
+
+                    if (element.children) {
+                        for (let el of element.children) {
+                            fixElementRotation(el);
+                        }
+                    }
+                }
+
+                for (let element of Outliner.root) {
+                    fixElementRotation(element);
+                }
+
+                let shouldShowKeyframeWarning = false;
+                for (let animation of Animation.all) {
+                    for (let animatorUUID in animation.animators) {
+                        for (let keyframe of animation.animators[animatorUUID].keyframes) {
+                            if (keyframe.channel !== "rotation") {
+                                continue;
+                            }
+
+                            if (!isNumber(keyframe.data_points[0].x) || !isNumber(keyframe.data_points[0].y) || !isNumber(keyframe.data_points[0].z)) {
+                                shouldShowKeyframeWarning = true;
+                            } else {
+                                for (let i = 0; i < keyframe.data_points.length; i++) {
+                                    let rotation_euler = new THREE.Euler(
+                                        Math.degToRad(keyframe.data_points[i].x),
+                                        Math.degToRad(keyframe.data_points[i].y),
+                                        Math.degToRad(keyframe.data_points[i].z),
+                                        'ZYX');
+                                    rotation_euler.reorder('XYZ');
+                                    keyframe.data_points[i].x = Math.roundTo(Math.radToDeg(rotation_euler.x), 4);
+                                    keyframe.data_points[i].y = Math.roundTo(Math.radToDeg(rotation_euler.y), 4);
+                                    keyframe.data_points[i].z = Math.roundTo(Math.radToDeg(rotation_euler.z), 4);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (shouldShowKeyframeWarning) {
+                    Blockbench.showMessageBox({
+                        buttons: ['Acknowledge'],
+                        icon: 'warning',
+                        confirm: 0,
+                        title: 'Conversion not fully possible',
+                        message: 'Can not fully convert all keyframes, they may contain non-numbers or molang'
+                    });
+                }
+            }
+        );
         setupElements();
         setupProperties();
     },
@@ -852,7 +917,7 @@ function compileCube(element) {
         },
         from: compileVec3(element.from),
         to: compileVec3(element.to),
-        inflate: element.inflate,
+        inflate: element.inflate / blockSize,
         origin: compileVec3(element.origin),
         rotation: rotationToRadians(element.rotation),
         faces: compileFaces(element.faces)
@@ -966,39 +1031,51 @@ function compileElement(element) {
     }
 }
 function compileAnimation(animation) {
-    let timeline = {}
-    // console.log(animation);
+    let animators = {}
 
     for (let animatorUUID in animation.animators) {
         let animator = animation.animators[animatorUUID];
+        let channels = {};
+        let hasTimelineEntry = false;
+
         for (let keyframe of animator.keyframes) {
             let timeString = keyframe.time.toString();
-
-            // Get or return an empty TimelineEntry
-            let storeKeyframe = timeline[timeString];
-            if (!storeKeyframe) {
-                storeKeyframe = (timeline[timeString] = []);
+            let channel = channels[keyframe.channel];
+            if (!channel) {
+                channel = (channels[keyframe.channel] = {});
             }
+            hasTimelineEntry = true;
 
-            let elementUUID = keyframe.animator.uuid;
-
-            let foundAnimator = findAnimator(elementUUID, storeKeyframe);
             if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
-                foundAnimator.keyframes.push({
-                    channel: keyframe.channel,
+                channel[timeString] = {
                     ...storeDataPoints(keyframe.data_points, keyframe.channel),
                     interpolation: keyframe.interpolation
-                });
+                };
+                if (keyframe.interpolation === "bezier") {
+                    channel[timeString]["bezier_data"] = {
+                        linked: keyframe.bezier_linked,
+                        left_time: keyframe.bezier_left_time,
+                        left_value: keyframe.bezier_left_value,
+                        right_time: keyframe.bezier_right_time,
+                        right_value: keyframe.bezier_right_value
+                    }
+                }
             } else {
-                foundAnimator.keyframes.push({
-                    channel: keyframe.channel,
+                channel[timeString] = {
                     ...storeDataPoints(keyframe.data_points, keyframe.channel)
-                });
+                };
             }
         }
-    }
 
-    processInfo(timeline);
+        if (!hasTimelineEntry)
+            continue;
+
+        animators[animatorUUID] = {
+            rotation_glbal: animator.rotation_glbal,
+            quaternion_interpolation: animator.quaternion_interpolation,
+            ...channels
+        };
+    }
 
     return {
         meta: {
@@ -1008,133 +1085,9 @@ function compileAnimation(animation) {
             scope: animation.scope
         },
         name: animation.name,
-        // TODO: animation uuid is useless
-        // uuid: animation.uuid,
         length: animation.length,
-        timeline: timeline
-    }
-}
-
-function processInfo(timeline) {
-    // Holds "time" : index
-    let timeToIndexMap = {}
-    let indexToTimeMap = {}
-
-    // Create timeToIndexMap
-    let allTimes = [];
-    for (let timeString in timeline) {
-        allTimes.push(timeString);
-    }
-
-    allTimes.sort((a, b) => parseFloat(a) - parseFloat(b));
-
-    let increment = 0;
-    for (let time of allTimes) {
-        timeToIndexMap[time] = increment;
-        indexToTimeMap[increment] = time;
-        increment++;
-    }
-    /*
-    {
-        "0": {
-            "uuid_0": 0,
-            "uuid_1": 1
-            inc: n
-        },
-        "1": {
-            "uuid_0": 0,
-            "uuid_1": 1,
-            inc: n
-        }
-    }
-     */
-    // Holds "time" : { "element" : index,    inc }
-    let timeElementToIndexMap = {}
-    for (let timeString in timeline) {
-        let timelineEntry = timeline[timeString];
-
-        for (let animator of timelineEntry) {
-            let element = animator.element;
-            let timeEntry = timeElementToIndexMap[timeString];
-            if (!timeEntry) {
-                timeEntry = {
-                    [element]: 0,
-                    inc: 0
-                }
-                timeElementToIndexMap[timeString] = timeEntry;
-            } else {
-                let elementEntry = timeEntry[element];
-                if (!elementEntry) {
-                    timeEntry.inc++;
-                    timeEntry[element] = timeEntry.inc;
-                } else {
-                    throw "found the same element " + element + " at " + timeString;
-                }
-            }
-        }
-    }
-
-    function lookupLastIndexByTime(element, timeString) {
-        let currentTimeIndex = timeToIndexMap[timeString];
-        if (currentTimeIndex === undefined)
-            throw "Time index not found for " + timeString;
-        // Handle first entry
-        if (currentTimeIndex <= 0)
-            return currentTimeIndex;
-        for (let i = currentTimeIndex - 1; i >= 0; i--) {
-            let a = timeElementToIndexMap[indexToTimeMap[i]]
-            if (a[element] !== undefined)
-                return i;
-        }
-        console.error("last not found for time " + timeString);
-        return currentTimeIndex;
-    }
-
-    function lookupNextIndexByTime(element, timeString) {
-        let currentTimeIndex = timeToIndexMap[timeString];
-        if (currentTimeIndex === undefined)
-            throw "Time index not found for " + timeString;
-        // Handle last entry
-        if (currentTimeIndex + 1 >= allTimes.length)
-            return currentTimeIndex;
-        for (let i = currentTimeIndex + 1; i < allTimes.length; i++) {
-            let a = timeElementToIndexMap[indexToTimeMap[i]]
-            if (a[element] !== undefined)
-                return i;
-        }
-        console.error("next not found for time " + timeString);
-        return currentTimeIndex;
-    }
-
-    function lookupLastIndexByElement(element, timeString) {
-        let lastIndex = lookupLastIndexByTime(element, timeString);
-        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
-        return a[element];
-    }
-
-    function lookupNextIndexByElement(element, timeString) {
-        let lastIndex = lookupNextIndexByTime(element, timeString);
-        let a = timeElementToIndexMap[indexToTimeMap[lastIndex]];
-        return a[element];
-    }
-
-    for (let timeString of allTimes) {
-        let timelineEntry = timeline[timeString];
-
-        for (let animator of timelineEntry) {
-            let element = animator.element;
-            for (let keyframe of animator.keyframes) {
-                if (keyframe.channel === "position" || keyframe.channel === "rotation" || keyframe.channel === "scale") {
-                    keyframe.info = [
-                        timeToIndexMap[timeString],
-                        lookupLastIndexByTime(element, timeString),
-                        lookupLastIndexByElement(element, timeString),
-                        lookupNextIndexByTime(element, timeString),
-                        lookupNextIndexByElement(element, timeString)
-                    ];
-                }
-            }
-        }
+        loop: animation.loop,
+        animators: animators
     }
 }
 
@@ -1191,28 +1144,8 @@ function storeDataPoints(dataPoints, channel) {
         }
     }
 }
-
-function findAnimator(elementUUID, storeKeyframe) {
-    let ret;
-    for (let animator of storeKeyframe) {
-        if (animator.element === elementUUID) {
-            ret = animator;
-            break;
-        }
-    }
-
-    if (!ret) {
-        ret = {
-            element: elementUUID,
-            keyframes: []
-        }
-        storeKeyframe.push(ret);
-    }
-
-    return ret;
-}
 function compileController(controller) {
-    console.log(controller);
+    //console.log(controller);
 
     let states = {};
 
@@ -1279,6 +1212,16 @@ function compileController(controller) {
         if (state.on_entry?.length) {
             states[state.name].on_exit = state.on_exit;
         }
+    }
+
+    if (!findTargetState(controller.initial_state, controller.states)) {
+        Blockbench.showMessageBox({
+            buttons: ['Acknowledge'],
+            icon: 'error',
+            confirm: 0,
+            title: 'Unable to save',
+            message: 'Controller ' + controller.name + ' is missing required parameter "initial_state"!'
+        });
     }
 
     return {
@@ -1447,6 +1390,7 @@ function parseCube(element, textureMap) {
 
         from: parseVec3(element.from),
         to: parseVec3(element.to),
+        inflate: element.inflate * blockSize,
         origin: parseVec3(element.origin),
         rotation: rotationToDegrees(element.rotation),
         faces: {}
@@ -1621,29 +1565,46 @@ function parseAnimation(animation) {
     // animationBase.uuid = animation.uuid;
     animationBase.name = animation.name;
     animationBase.length = animation.length;
+    animationBase.loop = animation.loop ?? "once";
 
-    for (let timeKey in animation.timeline) {
-        let entry = animation.timeline[timeKey];
-        for (let animator of entry) {
-            let theAnimator = animationBase.animators[animator.element];
-            if (!theAnimator) {
-                let outlinerNode = getElementByUUID(animator.element, Outliner.root);
-                // No element associated means effects
-                if (!outlinerNode) {
-                    theAnimator = (animationBase.animators[animator.element] = new EffectAnimator(animationBase));
-                } else if (outlinerNode instanceof NullObject) {
-                    theAnimator = (animationBase.animators[animator.element] = new NullObjectAnimator(animator.element, animationBase, animation.name));
-                } else {
-                    theAnimator = (animationBase.animators[animator.element] = new BoneAnimator(animator.element, animationBase, animation.name));
-                }
+    const channels = ["position", "rotation", "scale", "particle", "sound", "timeline"];
+
+    for (let elementUUID in animation.animators) {
+        let animator = animation.animators[elementUUID];
+        let theAnimator = animationBase.animators[elementUUID];
+        if (!theAnimator) {
+            let outlinerNode = getElementByUUID(elementUUID, Outliner.root);
+            // No element associated means effects
+            if (!outlinerNode) {
+                theAnimator = (animationBase.animators[elementUUID] = new EffectAnimator(animationBase));
+            } else if (outlinerNode instanceof NullObject) {
+                theAnimator = (animationBase.animators[elementUUID] = new NullObjectAnimator(elementUUID, animationBase, animation.name));
+            } else {
+                theAnimator = (animationBase.animators[elementUUID] = new BoneAnimator(elementUUID, animationBase, animation.name));
+            }
+        }
+
+        for (let channel of channels) {
+            let channelObj = animator[channel];
+            if (!channelObj) {
+                continue;
             }
 
-            for (let keyframe of animator.keyframes) {
+            for (let time in channelObj) {
+                let entry = channelObj[time];
                 theAnimator.addKeyframe({
-                    channel: keyframe.channel,
-                    data_points: parseDatapoints(keyframe),
-                    time: parseFloat(timeKey),
-                    interpolation: keyframe.interpolation
+                    channel: channel,
+                    data_points: parseDatapoints({
+                        channel: channel,
+                        ...entry
+                    }),
+                    time: parseFloat(time),
+                    interpolation: entry.interpolation,
+                    bezier_linked: entry.bezier_data?.linked,
+                    bezier_left_time: entry.bezier_data?.left_time,
+                    bezier_left_value: entry.bezier_data?.left_value,
+                    bezier_right_time: entry.bezier_data?.right_time,
+                    bezier_right_value: entry.bezier_data?.right_value,
                 });
             }
         }
@@ -1696,7 +1657,7 @@ function parseDatapoints(keyframe) {
     }
 }
 function parseController(controller, controllerName) {
-    console.log(controller);
+    //console.log(controller);
 
     let animationController = new AnimationController({
         name: controllerName
@@ -1882,10 +1843,10 @@ function setupFormat() {
         pose_mode: false,
         animation_controllers: true,
         animation_loop_wrapping: true,
-        // what
-        quaternion_interpolation: true,
-        // idk what this does
-        per_animator_rotation_interpolation: false,
+        // This needs to be false so we can smootly interpolate rotation keyframes
+        quaternion_interpolation: false,
+        // This needs to be true so we can smootly interpolate rotation keyframes
+        per_animator_rotation_interpolation: true,
         // should prob. be false
         box_uv_float_size: false,
         java_cube_shading_properties: false,
@@ -1939,7 +1900,7 @@ function setupCodec() {
 
             Settings.updateSettingsInProfiles();
         },
-        compile(options = {}) {
+        compile(options) {
             let model = {
                 meta: {
                     uv_size: [Project.texture_width, Project.texture_height]
@@ -1948,6 +1909,10 @@ function setupCodec() {
                 animations: [],
                 controllers: {},
                 textures: []
+            }
+
+            if (Interface.Panels.variable_placeholders.inside_vue._data.text) {
+                model.global_variables = Interface.Panels.variable_placeholders.inside_vue._data.text.split("\n");
             }
 
             for (let texture of Project.textures) {
@@ -2000,6 +1965,10 @@ function setupCodec() {
             let animations = [];
             let controllers = [];
             let meta = model.meta;
+
+            if (model.global_variables) {
+                Interface.Panels.variable_placeholders.inside_vue._data.text = model.global_variables.join("\n");
+            }
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
             Project.texture_height = meta?.uv_size?.[1] ?? 16;

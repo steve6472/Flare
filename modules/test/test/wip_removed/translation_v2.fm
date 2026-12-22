@@ -1,0 +1,469 @@
+{
+    "meta": {
+        "uv_size": [16, 16]
+    },
+    "elements": [
+        {
+            "type": "group",
+            "uuid": "574c16c9-38cc-6b44-314d-dc278d629658",
+            "meta": {
+                "name": "bone",
+                "color": 0,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "isOpen": true
+            },
+            "origin": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "elements": [
+                {
+                    "type": "cube",
+                    "uuid": "f65992de-4871-2799-ef0a-8032d242b5ff",
+                    "meta": {
+                        "name": "cube",
+                        "color": 4,
+                        "locked": false,
+                        "visibility": true,
+                        "selected": false,
+                        "box_uv": false,
+                        "autouv": 0
+                    },
+                    "from": [0, 0, 0],
+                    "to": [0.0625, 0.0625, 0.0625],
+                    "inflate": 0,
+                    "origin": [0, 0, 0],
+                    "rotation": [0, 0, 0],
+                    "faces": {
+                        "north": {},
+                        "east": {},
+                        "south": {},
+                        "west": {},
+                        "up": {},
+                        "down": {}
+                    }
+                },
+                {
+                    "type": "group",
+                    "uuid": "fdf6f003-b188-9960-e453-285ad407f323",
+                    "meta": {
+                        "name": "bone2",
+                        "color": 0,
+                        "locked": false,
+                        "visibility": true,
+                        "selected": true,
+                        "isOpen": true
+                    },
+                    "origin": [0, 0, 0],
+                    "rotation": [0, 0, 0],
+                    "elements": [
+                        {
+                            "type": "cube",
+                            "uuid": "0e008475-c9da-740e-1c8a-718ca66e6288",
+                            "meta": {
+                                "name": "cube",
+                                "color": 7,
+                                "locked": false,
+                                "visibility": true,
+                                "selected": true,
+                                "box_uv": false,
+                                "autouv": 0
+                            },
+                            "from": [0, 0.0625, 0],
+                            "to": [0.0625, 0.125, 0.0625],
+                            "inflate": 0,
+                            "origin": [0, 0.0625, 0],
+                            "rotation": [0, 0, 0],
+                            "faces": {
+                                "north": {},
+                                "east": {},
+                                "south": {},
+                                "west": {},
+                                "up": {},
+                                "down": {}
+                            }
+                        },
+                        {
+                            "type": "group",
+                            "uuid": "d48206b1-d020-fbc6-eb18-2d7b50f788e9",
+                            "meta": {
+                                "name": "bone3",
+                                "color": 0,
+                                "locked": false,
+                                "visibility": true,
+                                "selected": true,
+                                "isOpen": true
+                            },
+                            "origin": [0, 0.0625, 0],
+                            "rotation": [0, 0, 0],
+                            "elements": [
+                                {
+                                    "type": "cube",
+                                    "uuid": "beafc6ee-4ac3-18b7-1124-c28b2cae6904",
+                                    "meta": {
+                                        "name": "cube",
+                                        "color": 9,
+                                        "locked": false,
+                                        "visibility": true,
+                                        "selected": true,
+                                        "box_uv": false,
+                                        "autouv": 0
+                                    },
+                                    "from": [0, 0.125, 0],
+                                    "to": [0.0625, 0.1875, 0.0625],
+                                    "inflate": 0,
+                                    "origin": [0, 0.125, 0],
+                                    "rotation": [0, 0, 0],
+                                    "faces": {
+                                        "north": {},
+                                        "east": {},
+                                        "south": {},
+                                        "west": {},
+                                        "up": {},
+                                        "down": {}
+                                    }
+                                },
+                                {
+                                    "type": "group",
+                                    "uuid": "181fac19-67e6-e0dd-4b5d-3cb798d8d38b",
+                                    "meta": {
+                                        "name": "bone4",
+                                        "color": 0,
+                                        "locked": false,
+                                        "visibility": true,
+                                        "selected": true,
+                                        "isOpen": true
+                                    },
+                                    "origin": [0, 0.125, 0],
+                                    "rotation": [0, 0, 0],
+                                    "elements": [
+                                        {
+                                            "type": "cube",
+                                            "uuid": "37a2d382-ddbe-50be-374e-57b6405f2c0e",
+                                            "meta": {
+                                                "name": "cube",
+                                                "color": 1,
+                                                "locked": false,
+                                                "visibility": true,
+                                                "selected": true,
+                                                "box_uv": false,
+                                                "autouv": 0
+                                            },
+                                            "from": [0, 0.1875, 0],
+                                            "to": [0.0625, 0.25, 0.0625],
+                                            "inflate": 0,
+                                            "origin": [0, 0.1875, 0],
+                                            "rotation": [0, 0, 0],
+                                            "faces": {
+                                                "north": {},
+                                                "east": {},
+                                                "south": {},
+                                                "west": {},
+                                                "up": {},
+                                                "down": {}
+                                            }
+                                        },
+                                        {
+                                            "type": "locator",
+                                            "uuid": "12ae6b53-b8c7-ea23-327b-6edd76dae4cb",
+                                            "meta": {
+                                                "name": "locator",
+                                                "locked": false,
+                                                "visibility": true,
+                                                "selected": true
+                                            },
+                                            "position": [0.03125, 0.28125, 0.03125],
+                                            "rotation": [0, 0, 0],
+                                            "ignore_inherited_scale": false
+                                        },
+                                        {
+                                            "type": "null_object",
+                                            "uuid": "63cf774d-495a-125e-15e5-185ff230955d",
+                                            "meta": {
+                                                "name": "null_object",
+                                                "locked": false,
+                                                "visibility": true,
+                                                "selected": true
+                                            },
+                                            "position": [0.09375, 0.21875, 0.03125],
+                                            "ik_target": "",
+                                            "ik_source": "",
+                                            "lock_ik_target_rotation": false
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "animations": [
+        {
+            "meta": {
+                "snapping": 100,
+                "selected": true,
+                "playing": true,
+                "scope": 0
+            },
+            "name": "animation",
+            "length": 1,
+            "animators": {
+                "574c16c9-38cc-6b44-314d-dc278d629658": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 1
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.5": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0.5
+                                },
+                                "interpolation": "linear"
+                            }
+                        ]
+                    }
+                },
+                "fdf6f003-b188-9960-e453-285ad407f323": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 1
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.5": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0.5
+                                },
+                                "interpolation": "linear"
+                            }
+                        ]
+                    }
+                },
+                "d48206b1-d020-fbc6-eb18-2d7b50f788e9": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 1
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.5": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0.5
+                                },
+                                "interpolation": "linear"
+                            }
+                        ]
+                    }
+                },
+                "181fac19-67e6-e0dd-4b5d-3cb798d8d38b": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 1
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.5": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0.5
+                                },
+                                "interpolation": "linear"
+                            }
+                        ]
+                    }
+                },
+                "63cf774d-495a-125e-15e5-185ff230955d": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.25": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 1,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.75": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 1,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "meta": {
+                "snapping": 100,
+                "selected": false,
+                "playing": false,
+                "scope": 0
+            },
+            "name": "animation2",
+            "length": 1,
+            "animators": {
+                    "fdf6f003-b188-9960-e453-285ad407f323": {
+                    "quaternion_interpolation": true,
+                    "timeline": {
+                        "0": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "1": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                },
+                                "interpolation": "linear"
+                            }
+                        ],
+                        "0.5": [
+                            {
+                                "channel": "position",
+                                "value": {
+                                    "x": 0,
+                                    "y": 4,
+                                    "z": 0
+                                },
+                                "interpolation": "catmullrom"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "controllers": {},
+    "textures": []
+}

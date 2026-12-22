@@ -1,0 +1,795 @@
+{
+  "meta": {
+    "uv_size": [64, 64]
+  },
+  "elements": [
+    {
+      "type": "group",
+      "uuid": "b7c61aa3-05f1-9f0e-25ee-225b78d09fab",
+      "meta": {
+        "name": "pot",
+        "color": 0,
+        "locked": false,
+        "visibility": true,
+        "selected": false,
+        "isOpen": true
+      },
+      "origin": [0, 0.125, 0],
+      "rotation": [0, 0, 0],
+      "elements": [
+        {
+          "type": "cube",
+          "uuid": "a0c14bc1-6c67-7996-1beb-de7116c9d05f",
+          "meta": {
+            "name": "base",
+            "color": 5,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "box_uv": false,
+            "autouv": 0
+          },
+          "from": [-0.15, -0.075, -0.15],
+          "to": [0.15, -0.05, 0.15],
+          "inflate": 0,
+          "origin": [0, -0.075, 0],
+          "rotation": [0, 0, 0],
+          "faces": {
+            "north": {
+              "uv": [0.1875, 0.40625, 0.375, 0.42188],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "east": {
+              "uv": [0.40625, 0.23438, 0.59375, 0.25],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "south": {
+              "uv": [0.375, 0.40625, 0.5625, 0.42188],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "west": {
+              "uv": [0.1875, 0.42188, 0.375, 0.4375],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "up": {
+              "uv": [0.1875, 0.1875, 0, 0],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "down": {
+              "uv": [0.1875, 0.1875, 0, 0.375],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          }
+        },
+        {
+          "type": "cube",
+          "uuid": "9dbe0bde-39e8-406d-6477-61535d4523c8",
+          "meta": {
+            "name": "wall",
+            "color": 5,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "box_uv": false,
+            "autouv": 0
+          },
+          "from": [-0.15, -0.05, 0.125],
+          "to": [0.15, 0.075, 0.15],
+          "inflate": 0,
+          "origin": [0, -0.05, 0],
+          "rotation": [0, 0, 0],
+          "faces": {
+            "north": {
+              "uv": [0.1875, 0.25, 0.375, 0.32813],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "east": {
+              "uv": [0.40625, 0.4375, 0.42188, 0.51563],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "south": {
+              "uv": [0.1875, 0.32813, 0.375, 0.40625],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "west": {
+              "uv": [0.42188, 0.4375, 0.4375, 0.51563],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "up": {
+              "uv": [0.5625, 0.4375, 0.375, 0.42188],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          }
+        },
+        {
+          "type": "cube",
+          "uuid": "684e9f95-2355-7733-65ff-355cc0ffaffb",
+          "meta": {
+            "name": "wall",
+            "color": 5,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "box_uv": false,
+            "autouv": 0
+          },
+          "from": [-0.15, -0.05, -0.15],
+          "to": [0.15, 0.075, -0.125],
+          "inflate": 0,
+          "origin": [0, -0.05, -0.275],
+          "rotation": [0, 0, 0],
+          "faces": {
+            "north": {
+              "uv": [0, 0.375, 0.1875, 0.45313],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "east": {
+              "uv": [0.4375, 0.4375, 0.45313, 0.51563],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "south": {
+              "uv": [0.375, 0.25, 0.5625, 0.32813],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "west": {
+              "uv": [0, 0.45313, 0.01563, 0.53125],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "up": {
+              "uv": [0.375, 0.45313, 0.1875, 0.4375],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          }
+        },
+        {
+          "type": "cube",
+          "uuid": "f2a1de11-974b-fc0a-405f-346bc392c6e1",
+          "meta": {
+            "name": "wall",
+            "color": 5,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "box_uv": false,
+            "autouv": 0
+          },
+          "from": [0.125, -0.05, -0.125],
+          "to": [0.15, 0.075, 0.125],
+          "inflate": 0,
+          "origin": [0, -0.05, -0.25],
+          "rotation": [0, 0, 0],
+          "faces": {
+            "east": {
+              "uv": [0.375, 0.32813, 0.53125, 0.40625],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "west": {
+              "uv": [0.40625, 0, 0.5625, 0.07813],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "up": {
+              "uv": [0.39063, 0.59375, 0.375, 0.4375],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          }
+        },
+        {
+          "type": "cube",
+          "uuid": "b95765fb-ade4-e7f3-2404-e82c93c175cc",
+          "meta": {
+            "name": "wall",
+            "color": 5,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "box_uv": false,
+            "autouv": 0
+          },
+          "from": [-0.15, -0.05, -0.125],
+          "to": [-0.125, 0.075, 0.125],
+          "inflate": 0,
+          "origin": [-0.275, -0.05, -0.25],
+          "rotation": [0, 0, 0],
+          "faces": {
+            "east": {
+              "uv": [0.40625, 0.07813, 0.5625, 0.15625],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "west": {
+              "uv": [0.40625, 0.15625, 0.5625, 0.23438],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            "up": {
+              "uv": [0.40625, 0.59375, 0.39063, 0.4375],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          }
+        },
+        {
+          "type": "bounding_box",
+          "uuid": "8f04b573-a55d-da5e-5d49-afa78750668f",
+          "meta": {
+            "name": "bounding_box",
+            "color": 3,
+            "locked": false,
+            "visibility": true,
+            "selected": true
+          },
+          "collision": true,
+          "hitbox": true,
+          "from": [-0.15, -0.075, -0.15],
+          "to": [0.15, 0.075, 0.15]
+        },
+        {
+          "type": "group",
+          "uuid": "862a698b-e35c-99da-a0e1-a346ded80747",
+          "meta": {
+            "name": "rainbow",
+            "color": 0,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "isOpen": false
+          },
+          "origin": [0, 0.0375, 0],
+          "rotation": [0, 0, 0],
+          "elements": [
+            {
+              "type": "cube",
+              "uuid": "df9c0378-60bb-4434-bb44-b2bb992d803e",
+              "meta": {
+                "name": "rainbow",
+                "color": 4,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "box_uv": false,
+                "autouv": 0
+              },
+              "from": [-0.175, 0.1125, 0],
+              "to": [0.175, 0.3125, 0],
+              "inflate": 0,
+              "origin": [0.075, 0.1125, 0],
+              "rotation": [0, 0, 0],
+              "faces": {
+                "north": {
+                  "uv": [0, 0.75, 0.4375, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                },
+                "south": {
+                  "uv": [0, 0.75, 0.4375, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                }
+              }
+            },
+            {
+              "type": "cube",
+              "uuid": "5deaea40-b177-2b33-375f-523061d15f24",
+              "meta": {
+                "name": "water",
+                "color": 7,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "box_uv": false,
+                "autouv": 0
+              },
+              "from": [0, 0.05, -0.03125],
+              "to": [0, 0.15, 0.03125],
+              "inflate": 0,
+              "origin": [0, 0.09375, 0],
+              "rotation": [0, 0.7854, 0],
+              "faces": {
+                "north": {},
+                "east": {
+                  "uv": [0.45313, 0.75, 0.57813, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                },
+                "south": {},
+                "west": {
+                  "uv": [0.45313, 0.75, 0.57813, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                },
+                "up": {},
+                "down": {}
+              }
+            },
+            {
+              "type": "cube",
+              "uuid": "bc35d62e-9569-5a7c-c6e0-d6c4f1ceb232",
+              "meta": {
+                "name": "water",
+                "color": 7,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "box_uv": false,
+                "autouv": 0
+              },
+              "from": [-0.03125, 0.05, 0],
+              "to": [0.03125, 0.15, 0],
+              "inflate": 0,
+              "origin": [0, 0.09375, 0],
+              "rotation": [0, 0.7854, 0],
+              "faces": {
+                "north": {
+                  "uv": [0.60938, 0.75, 0.73438, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                },
+                "east": {},
+                "south": {
+                  "uv": [0.60938, 0.75, 0.73438, 1],
+                  "texture": "test:rainbow_in_a_pot"
+                },
+                "west": {},
+                "up": {},
+                "down": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "mesh",
+          "uuid": "abd201f6-3e33-6987-29d1-69952419de28",
+          "meta": {
+            "name": "plane",
+            "color": 9,
+            "locked": false,
+            "visibility": true,
+            "selected": false,
+            "allow_mirror_modeling": true,
+            "quads": {
+              "0": [0, 1, 2],
+              "2": [0, 1, 2],
+              "4": [0, 1, 2],
+              "6": [0, 1, 2],
+              "8": [0, 1, 2],
+              "10": [0, 1, 2],
+              "12": [0, 1, 2],
+              "14": [0, 1, 2],
+              "16": [0, 1, 2],
+              "18": [0, 1, 2],
+              "20": [0, 1, 2],
+              "22": [0, 1, 2],
+              "24": [0, 1, 2],
+              "26": [0, 1, 2],
+              "28": [0, 1, 2],
+              "30": [0, 1, 2]
+            }
+          },
+          "origin": [0, 0.05, 0],
+          "rotation": [0, 0, 0],
+          "tris": [
+            {
+              "vertices": [
+                [0.0625, -0.02, 0],
+                [0.0625, 0.0075, -0.0625],
+                [0, 0.015, -0.0625]
+              ],
+              "uvs": [
+                [0.9375, 0.875],
+                [0.9375, 0.8125],
+                [0.875, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, -0.02, 0],
+                [0, 0.015, -0.0625],
+                [0, 0.01, 0]
+              ],
+              "uvs": [
+                [0.9375, 0.875],
+                [0.875, 0.8125],
+                [0.875, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0.0225, 0],
+                [-0.0625, 0.0225, 0.0625],
+                [0, 0.015, 0.0625]
+              ],
+              "uvs": [
+                [0.8125, 0.875],
+                [0.8125, 0.9375],
+                [0.875, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0.0225, 0],
+                [0, 0.015, 0.0625],
+                [0, 0.01, 0]
+              ],
+              "uvs": [
+                [0.8125, 0.875],
+                [0.875, 0.9375],
+                [0.875, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0.01, 0],
+                [0, 0.015, 0.0625],
+                [0.0625, 0.01, 0.0625]
+              ],
+              "uvs": [
+                [0.875, 0.875],
+                [0.875, 0.9375],
+                [0.9375, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0.01, 0],
+                [0.0625, 0.01, 0.0625],
+                [0.0625, -0.02, 0]
+              ],
+              "uvs": [
+                [0.875, 0.875],
+                [0.9375, 0.9375],
+                [0.9375, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, 0, -0.125],
+                [0.0625, 0.0075, -0.0625],
+                [0.125, 0, -0.0625]
+              ],
+              "uvs": [
+                [0.9375, 0.75],
+                [0.9375, 0.8125],
+                [1, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, 0, -0.125],
+                [0.125, 0, -0.0625],
+                [0.125, 0, -0.125]
+              ],
+              "uvs": [
+                [0.9375, 0.75],
+                [1, 0.8125],
+                [1, 0.75]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, -0.02, 0],
+                [0.0625, 0.01, 0.0625],
+                [0.125, 0, 0.0625]
+              ],
+              "uvs": [
+                [0.9375, 0.875],
+                [0.9375, 0.9375],
+                [1, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, -0.02, 0],
+                [0.125, 0, 0.0625],
+                [0.125, 0, 0]
+              ],
+              "uvs": [
+                [0.9375, 0.875],
+                [1, 0.9375],
+                [1, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.125, 0, 0],
+                [-0.125, 0, 0.0625],
+                [-0.0625, 0.0225, 0.0625]
+              ],
+              "uvs": [
+                [0.75, 0.875],
+                [0.75, 0.9375],
+                [0.8125, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.125, 0, 0],
+                [-0.0625, 0.0225, 0.0625],
+                [-0.0625, 0.0225, 0]
+              ],
+              "uvs": [
+                [0.75, 0.875],
+                [0.8125, 0.9375],
+                [0.8125, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.125, 0, -0.125],
+                [-0.125, 0, -0.0625],
+                [-0.0625, 0.0425, -0.0625]
+              ],
+              "uvs": [
+                [0.75, 0.75],
+                [0.75, 0.8125],
+                [0.8125, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.125, 0, -0.125],
+                [-0.0625, 0.0425, -0.0625],
+                [-0.0625, 0, -0.125]
+              ],
+              "uvs": [
+                [0.75, 0.75],
+                [0.8125, 0.8125],
+                [0.8125, 0.75]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0, -0.125],
+                [-0.0625, 0.0425, -0.0625],
+                [0, 0.015, -0.0625]
+              ],
+              "uvs": [
+                [0.8125, 0.75],
+                [0.8125, 0.8125],
+                [0.875, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0, -0.125],
+                [0, 0.015, -0.0625],
+                [0, 0, -0.125]
+              ],
+              "uvs": [
+                [0.8125, 0.75],
+                [0.875, 0.8125],
+                [0.875, 0.75]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0, -0.125],
+                [0, 0.015, -0.0625],
+                [0.0625, 0.0075, -0.0625]
+              ],
+              "uvs": [
+                [0.875, 0.75],
+                [0.875, 0.8125],
+                [0.9375, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0, -0.125],
+                [0.0625, 0.0075, -0.0625],
+                [0.0625, 0, -0.125]
+              ],
+              "uvs": [
+                [0.875, 0.75],
+                [0.9375, 0.8125],
+                [0.9375, 0.75]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.125, 0, 0],
+                [0.125, 0, -0.0625],
+                [0.0625, 0.0075, -0.0625]
+              ],
+              "uvs": [
+                [1, 0.875],
+                [1, 0.8125],
+                [0.9375, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.125, 0, 0],
+                [0.0625, 0.0075, -0.0625],
+                [0.0625, -0.02, 0]
+              ],
+              "uvs": [
+                [1, 0.875],
+                [0.9375, 0.8125],
+                [0.9375, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0.0225, 0],
+                [-0.0625, 0.0425, -0.0625],
+                [-0.125, 0, -0.0625]
+              ],
+              "uvs": [
+                [0.8125, 0.875],
+                [0.8125, 0.8125],
+                [0.75, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0.0225, 0],
+                [-0.125, 0, -0.0625],
+                [-0.125, 0, 0]
+              ],
+              "uvs": [
+                [0.8125, 0.875],
+                [0.75, 0.8125],
+                [0.75, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.125, 0, 0.125],
+                [0.125, 0, 0.0625],
+                [0.0625, 0.01, 0.0625]
+              ],
+              "uvs": [
+                [1, 1],
+                [1, 0.9375],
+                [0.9375, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.125, 0, 0.125],
+                [0.0625, 0.01, 0.0625],
+                [0.0625, 0, 0.125]
+              ],
+              "uvs": [
+                [1, 1],
+                [0.9375, 0.9375],
+                [0.9375, 1]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, 0, 0.125],
+                [0.0625, 0.01, 0.0625],
+                [0, 0.015, 0.0625]
+              ],
+              "uvs": [
+                [0.9375, 1],
+                [0.9375, 0.9375],
+                [0.875, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0.0625, 0, 0.125],
+                [0, 0.015, 0.0625],
+                [0, 0, 0.125]
+              ],
+              "uvs": [
+                [0.9375, 1],
+                [0.875, 0.9375],
+                [0.875, 1]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0, 0.125],
+                [0, 0.015, 0.0625],
+                [-0.0625, 0.0225, 0.0625]
+              ],
+              "uvs": [
+                [0.875, 1],
+                [0.875, 0.9375],
+                [0.8125, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0, 0.125],
+                [-0.0625, 0.0225, 0.0625],
+                [-0.0625, 0, 0.125]
+              ],
+              "uvs": [
+                [0.875, 1],
+                [0.8125, 0.9375],
+                [0.8125, 1]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0, 0.125],
+                [-0.0625, 0.0225, 0.0625],
+                [-0.125, 0, 0.0625]
+              ],
+              "uvs": [
+                [0.8125, 1],
+                [0.8125, 0.9375],
+                [0.75, 0.9375]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [-0.0625, 0, 0.125],
+                [-0.125, 0, 0.0625],
+                [-0.125, 0, 0.125]
+              ],
+              "uvs": [
+                [0.8125, 1],
+                [0.75, 0.9375],
+                [0.75, 1]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0.01, 0],
+                [0, 0.015, -0.0625],
+                [-0.0625, 0.0425, -0.0625]
+              ],
+              "uvs": [
+                [0.875, 0.875],
+                [0.875, 0.8125],
+                [0.8125, 0.8125]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            },
+            {
+              "vertices": [
+                [0, 0.01, 0],
+                [-0.0625, 0.0425, -0.0625],
+                [-0.0625, 0.0225, 0]
+              ],
+              "uvs": [
+                [0.875, 0.875],
+                [0.8125, 0.8125],
+                [0.8125, 0.875]
+              ],
+              "texture": "test:rainbow_in_a_pot"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": [],
+  "textures": [
+    {
+      "key": "test:rainbow_in_a_pot",
+      "path": "C:\\storage\\Flare\\modules\\test\\test\\textures\\model\\rainbow_in_a_pot.png",
+      "uuid": "d478a429-0382-e672-ba55-ea57805801d3",
+      "name": "test:rainbow_in_a_pot",
+      "uv_width": 64,
+      "uv_height": 64
+    }
+  ]
+}

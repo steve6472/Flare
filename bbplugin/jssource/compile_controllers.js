@@ -1,5 +1,5 @@
 function compileController(controller) {
-    console.log(controller);
+    //console.log(controller);
 
     let states = {};
 
@@ -66,6 +66,16 @@ function compileController(controller) {
         if (state.on_entry?.length) {
             states[state.name].on_exit = state.on_exit;
         }
+    }
+
+    if (!findTargetState(controller.initial_state, controller.states)) {
+        Blockbench.showMessageBox({
+            buttons: ['Acknowledge'],
+            icon: 'error',
+            confirm: 0,
+            title: 'Unable to save',
+            message: 'Controller ' + controller.name + ' is missing required parameter "initial_state"!'
+        });
     }
 
     return {

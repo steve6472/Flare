@@ -17,6 +17,8 @@ public class TestKeybinds
     public static final Keybind LEFT = register(Keybind.key(FlareConstants.key("left"), KeybindType.REPEAT, GLFW.GLFW_KEY_A));
     public static final Keybind RIGHT = register(Keybind.key(FlareConstants.key("right"), KeybindType.REPEAT, GLFW.GLFW_KEY_D));
     public static final Keybind BACK = register(Keybind.key(FlareConstants.key("back"), KeybindType.REPEAT, GLFW.GLFW_KEY_S));
+    public static final Keybind UP = register(Keybind.key(FlareConstants.key("up"), KeybindType.REPEAT, GLFW.GLFW_KEY_R));
+    public static final Keybind DOWN = register(Keybind.key(FlareConstants.key("down"), KeybindType.REPEAT, GLFW.GLFW_KEY_F));
     public static final Keybind SPRINT = register(Keybind.key(FlareConstants.key("sprint"), KeybindType.REPEAT, GLFW.GLFW_KEY_LEFT_SHIFT));
     public static final Keybind SLOW = register(Keybind.key(FlareConstants.key("slow"), KeybindType.REPEAT, GLFW.GLFW_KEY_LEFT_CONTROL));
 
@@ -24,8 +26,10 @@ public class TestKeybinds
     public static final Keybind CAMERA_CLOSE = register(Keybind.key(FlareConstants.key("camera_close"), KeybindType.REPEAT, GLFW.GLFW_KEY_E));
     public static final Keybind TOGGLE_CAMERA_CONTROL = register(Keybind.key(FlareConstants.key("toggle_camera_control"), KeybindType.ONCE, GLFW.GLFW_KEY_ESCAPE));
 
+    public static final Keybind RELOAD = register(Keybind.key(FlareConstants.key("reload"), KeybindType.ONCE, GLFW.GLFW_KEY_O));
+
     public static final Keybind G = register(Keybind.key(FlareConstants.key("special_action"), KeybindType.ONCE, GLFW.GLFW_KEY_G));
-    public static final Keybind F = register(Keybind.key(FlareConstants.key("special_action_2"), KeybindType.ONCE, GLFW.GLFW_KEY_F));
+    public static final Keybind V = register(Keybind.key(FlareConstants.key("special_action_2"), KeybindType.ONCE, GLFW.GLFW_KEY_V));
     public static final Keybind L = register(Keybind.key(FlareConstants.key("dump_samplers"), KeybindType.ONCE, GLFW.GLFW_KEY_L));
 
     public static final Keybind TO_UP = register(Keybind.key(FlareConstants.key("to_up"), KeybindType.ONCE, GLFW.GLFW_KEY_UP));

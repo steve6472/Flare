@@ -3,6 +3,7 @@ let codec;
 let addTextureEvent;
 let onRenderFrameEvent;
 let switchProjectEvent;
+let onConvertEvent;
 
 let renderedObjects = [];
 
@@ -16,6 +17,10 @@ const JSON_INDENTATION = '    ';
 
 function ensureNumber(input) {
     return isNaN(Number(input)) ? input : Number(input);
+}
+
+function isNumber(n) {
+    return !isNaN(parseFloat(n)) && !isNaN(n - 0);
 }
 
 //#include properties.js
@@ -42,6 +47,66 @@ BBPlugin.register('flare_model', {
         switchProjectEvent = Blockbench.on(
             'select_project',
             () => clearRender()
+        );
+        onConvertEvent = Blockbench.on(
+            'convert_format',
+            (event) => {
+                if (event.old_format.euler_order !== 'ZYX' || event.format.euler_order !== 'XYZ')
+                    return;
+
+                function fixElementRotation(element) {
+                    let rotation_euler = new THREE.Euler(0, 0, 0, 'ZYX').fromArray(element.rotation.map(Math.degToRad));
+                    rotation_euler.reorder('XYZ');
+                    element.rotation.V3_set(rotation_euler.toArray().map(r => Math.roundTo(Math.radToDeg(r), 4)));
+
+                    if (element.children) {
+                        for (let el of element.children) {
+                            fixElementRotation(el);
+                        }
+                    }
+                }
+
+                for (let element of Outliner.root) {
+                    fixElementRotation(element);
+                }
+
+                let shouldShowKeyframeWarning = false;
+                for (let animation of Animation.all) {
+                    for (let animatorUUID in animation.animators) {
+                        for (let keyframe of animation.animators[animatorUUID].keyframes) {
+                            if (keyframe.channel !== "rotation") {
+                                continue;
+                            }
+
+                            if (!isNumber(keyframe.data_points[0].x) || !isNumber(keyframe.data_points[0].y) || !isNumber(keyframe.data_points[0].z)) {
+                                shouldShowKeyframeWarning = true;
+                            } else {
+                                for (let i = 0; i < keyframe.data_points.length; i++) {
+                                    let rotation_euler = new THREE.Euler(
+                                        Math.degToRad(keyframe.data_points[i].x),
+                                        Math.degToRad(keyframe.data_points[i].y),
+                                        Math.degToRad(keyframe.data_points[i].z),
+                                        'ZYX');
+                                    rotation_euler.reorder('XYZ');
+                                    keyframe.data_points[i].x = Math.roundTo(Math.radToDeg(rotation_euler.x), 4);
+                                    keyframe.data_points[i].y = Math.roundTo(Math.radToDeg(rotation_euler.y), 4);
+                                    keyframe.data_points[i].z = Math.roundTo(Math.radToDeg(rotation_euler.z), 4);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (shouldShowKeyframeWarning) {
+                    Blockbench.showMessageBox({
+                        buttons: ['Acknowledge'],
+                        icon: 'warning',
+                        confirm: 0,
+                        title: 'Conversion not fully possible',
+                        message: 'Can not fully convert all keyframes, they may contain non-numbers or molang'
+                    });
+                }
+            }
         );
         setupElements();
         setupProperties();
@@ -132,10 +197,10 @@ function setupFormat() {
         pose_mode: false,
         animation_controllers: true,
         animation_loop_wrapping: true,
-        // what
-        quaternion_interpolation: true,
-        // idk what this does
-        per_animator_rotation_interpolation: false,
+        // This needs to be false so we can smootly interpolate rotation keyframes
+        quaternion_interpolation: false,
+        // This needs to be true so we can smootly interpolate rotation keyframes
+        per_animator_rotation_interpolation: true,
         // should prob. be false
         box_uv_float_size: false,
         java_cube_shading_properties: false,
@@ -189,7 +254,7 @@ function setupCodec() {
 
             Settings.updateSettingsInProfiles();
         },
-        compile(options = {}) {
+        compile(options) {
             let model = {
                 meta: {
                     uv_size: [Project.texture_width, Project.texture_height]
@@ -198,6 +263,10 @@ function setupCodec() {
                 animations: [],
                 controllers: {},
                 textures: []
+            }
+
+            if (Interface.Panels.variable_placeholders.inside_vue._data.text) {
+                model.global_variables = Interface.Panels.variable_placeholders.inside_vue._data.text.split("\n");
             }
 
             for (let texture of Project.textures) {
@@ -250,6 +319,10 @@ function setupCodec() {
             let animations = [];
             let controllers = [];
             let meta = model.meta;
+
+            if (model.global_variables) {
+                Interface.Panels.variable_placeholders.inside_vue._data.text = model.global_variables.join("\n");
+            }
 
             Project.texture_width = meta?.uv_size?.[0] ?? 16;
             Project.texture_height = meta?.uv_size?.[1] ?? 16;

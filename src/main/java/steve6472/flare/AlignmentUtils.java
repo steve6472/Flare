@@ -1,9 +1,6 @@
 package steve6472.flare;
 
-import org.joml.Matrix4f;
-import org.joml.Vector2f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -55,6 +52,10 @@ public final class AlignmentUtils {
         SIZEOF_CACHE.put(Vector2f.class, Vector2f.BYTES);
         SIZEOF_CACHE.put(Vector3f.class, Vector3f.BYTES);
         SIZEOF_CACHE.put(Vector4f.class, Vector4f.BYTES);
+
+        SIZEOF_CACHE.put(Vector2i.class, Vector2i.BYTES);
+        SIZEOF_CACHE.put(Vector3i.class, Vector3i.BYTES);
+        SIZEOF_CACHE.put(Vector4i.class, Vector4i.BYTES);
 
         SIZEOF_CACHE.put(Matrix4f.class, Matrix4f.BYTES);
     }

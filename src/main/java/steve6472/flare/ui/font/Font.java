@@ -110,14 +110,14 @@ public class Font
             throw new RuntimeException(e);
         }
 
-        SamplerLoader.addSamplerLoader(key, setup -> getSamplerLoader(setup.device(), setup.commands(), setup.graphicsQueue(), fontTexture, key));
+        SamplerLoader.addSamplerLoader(key, setup -> getSamplerLoader(setup.device(), setup.commands(), setup.graphicsQueue(), fontTexture));
     }
 
-    private TextureSampler getSamplerLoader(VkDevice device, Commands commands, VkQueue graphicsQueue, File fontFile, Key key)
+    private TextureSampler getSamplerLoader(VkDevice device, Commands commands, VkQueue graphicsQueue, File fontFile)
     {
         Texture texture = new Texture();
         texture.createTextureImageFromFile(device, fontFile.getAbsolutePath(), commands.commandPool, graphicsQueue);
-        return new TextureSampler(texture, device, key, filtering.vkCode, filtering.vkCodeMipmap, true);
+        return new TextureSampler(texture, device, filtering.vkCode, filtering.vkCodeMipmap, true);
     }
 
     private void generateCharset(File fontCharset)

@@ -1,9 +1,6 @@
 package steve6472.flare.struct.def;
 
-import org.joml.Matrix4f;
-import org.joml.Vector2f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.*;
 import steve6472.flare.struct.MemberData;
 
 import java.nio.ByteBuffer;
@@ -33,6 +30,24 @@ public interface MemberType
     MemberData<Vector2f> VEC_2F = builder(Vector2f.class)
         .constructor(Vector2f::new)
         .format(VK_FORMAT_R32G32_SFLOAT)
+        .memcpy((buff, offset, obj) -> obj.get(offset, buff))
+        .build();
+
+    MemberData<Vector4i> VEC_4I = builder(Vector4i.class)
+        .constructor(Vector4i::new)
+        .format(VK_FORMAT_R32G32B32A32_SINT)
+        .memcpy((buff, offset, obj) -> obj.get(offset, buff))
+        .build();
+
+    MemberData<Vector3i> VEC_3I = builder(Vector3i.class)
+        .constructor(Vector3i::new)
+        .format(VK_FORMAT_R32G32B32_SINT)
+        .memcpy((buff, offset, obj) -> obj.get(offset, buff))
+        .build();
+
+    MemberData<Vector2i> VEC_2I = builder(Vector2i.class)
+        .constructor(Vector2i::new)
+        .format(VK_FORMAT_R32G32_SINT)
         .memcpy((buff, offset, obj) -> obj.get(offset, buff))
         .build();
 

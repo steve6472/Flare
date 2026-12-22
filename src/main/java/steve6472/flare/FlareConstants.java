@@ -10,6 +10,8 @@ import steve6472.core.network.BufferCodec;
 import steve6472.core.network.BufferCodecs;
 import steve6472.core.registry.Key;
 import steve6472.flare.pipeline.Pipeline;
+import steve6472.orlang.AST;
+import steve6472.orlang.VarContext;
 
 import java.io.File;
 
@@ -32,6 +34,7 @@ public class FlareConstants
     public static final VkExtent2D NULL_EXTENT = VkExtent2D.malloc().set(1, 1);
 
     /// Note: This makes models be unable to be saved unless they are scaled in opposite direction before saving
+    @Deprecated(forRemoval = true)
     public static final float BB_MODEL_SCALE = 1f / 16f;
 
     /// Constant stolen from Math.DEGREES_TO_RADIANS
@@ -59,6 +62,18 @@ public class FlareConstants
             String val = System.getProperty(property);
             return val != null && (val.isEmpty() || Boolean.parseBoolean(val));
         }
+    }
+
+    public interface Debug
+    {
+        boolean ANIMATION_BONE_NAMES = true;
+    }
+
+    public interface Model
+    {
+        String Q_ALL_ANIMATIONS_FINISHED = "all_animations_finished";
+        String Q_ANY_ANIMATIONS_FINISHED = "any_animation_finished";
+        String Q_ANIM_TIME = "anim_time";
     }
 
     /*

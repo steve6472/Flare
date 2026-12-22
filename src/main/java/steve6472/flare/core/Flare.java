@@ -20,7 +20,7 @@ import steve6472.flare.*;
 import steve6472.flare.assets.Texture;
 import steve6472.flare.assets.atlas.Atlas;
 import steve6472.flare.assets.atlas.SpriteAtlas;
-import steve6472.flare.assets.model.blockbench.BlockbenchLoader;
+import steve6472.flare.assets.model.BlockbenchLoader;
 import steve6472.flare.input.UserInput;
 import steve6472.flare.pipeline.shader.ShaderCache;
 import steve6472.flare.registry.*;
@@ -58,6 +58,8 @@ public class Flare
      *
      * [ ] Proper generic FrameBuffer
      * [ ] After above is completed: FrameBuffer registry
+
+     https://martindevans.me/game-development/2015/02/27/Drawing-Stuff-On-Other-Stuff-With-Deferred-Screenspace-Decals/
      */
     private static final Logger LOGGER = Log.getLogger(Flare.class);
 
@@ -392,8 +394,7 @@ public class Flare
         profiler.push("reload", TracyColors.RELOAD);
 
         profiler.push("cleanup");
-        BuiltInFlareRegistries.STATIC_MODEL.listElements().forEach(ref -> ref.value().destroy());
-        BuiltInFlareRegistries.ANIMATED_MODEL.listElements().forEach(ref -> ref.value().destroy());
+        BuiltInFlareRegistries.MODEL.listElements().forEach(ref -> ref.value().destroy());
         BuiltInFlareRegistries.SAMPLER.listElements().forEach(ref -> ref.value().cleanup(device));
 
         BuiltInFlareRegistries.ATLAS.listElements().forEach(ref -> {
@@ -439,8 +440,7 @@ public class Flare
         ShaderCache.cleanup(device);
         app.cleanup();
 
-        BuiltInFlareRegistries.STATIC_MODEL.listElements().forEach(ref -> ref.value().destroy());
-        BuiltInFlareRegistries.ANIMATED_MODEL.listElements().forEach(ref -> ref.value().destroy());
+        BuiltInFlareRegistries.MODEL.listElements().forEach(ref -> ref.value().destroy());
         BuiltInFlareRegistries.SAMPLER.listElements().forEach(ref -> ref.value().cleanup(device));
 
         BuiltInFlareRegistries.ATLAS.listElements().forEach(ref -> {
@@ -502,7 +502,7 @@ public class Flare
 
             if (vkCreateInstance(createInfo, null, instancePtr) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.FAILED_TO_CREATE_VULKAN_INSTANCE.format());
+                throw new RuntimeException("Failed to create instance");
             }
 
             instance = new VkInstance(instancePtr.get(0), createInfo);
@@ -562,7 +562,7 @@ public class Flare
 
             if (vkCreateDevice(physicalDevice, createInfo, null, pDevice) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.NO_LOGICAL_DEVICE.format());
+                throw new RuntimeException("Failed to create logical device");
             }
 
             device = new VkDevice(pDevice.get(0), physicalDevice, createInfo);
@@ -585,7 +585,7 @@ public class Flare
 
             if (GLFWVulkan.glfwCreateWindowSurface(instance, window.window(), null, pSurface) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.WINDOW_SURFACE_CREATION.format());
+                throw new RuntimeException("Failed to create window surface");
             }
 
             surface = pSurface.get(0);

@@ -3,7 +3,6 @@ package steve6472.flare.framebuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.*;
 import steve6472.flare.Commands;
-import steve6472.flare.ErrorCode;
 import steve6472.flare.VkBuffer;
 import steve6472.flare.VulkanUtil;
 import steve6472.flare.assets.Texture;
@@ -153,7 +152,7 @@ public class AnimatedAtlasFrameBuffer
 
             if (vkCreateRenderPass(device, renderPassInfo, null, pRenderPass) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.RENDER_PASS_CREATION.format());
+                throw new RuntimeException("Failed to create render pass");
             }
 
             renderPass = pRenderPass.get(0);
@@ -177,7 +176,7 @@ public class AnimatedAtlasFrameBuffer
 
             if (vkCreateFramebuffer(device, framebufferCreateInfo, null, pFramebuffer) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.CREATE_FRAMEBUFFER.format());
+                throw new RuntimeException("Failed to create framebuffer");
             }
 
             framebuffer = pFramebuffer.get(0);

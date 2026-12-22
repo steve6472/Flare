@@ -38,7 +38,7 @@ public class AnimateTextureSystem extends CommonRenderSystem
 {
     private final VkBuffer buffer;
     public final SpriteAtlas atlas;
-    public final AnimationTicker ticker;
+    public final AnimationSpriteTicker ticker;
 
     private static Holder<TextureSampler> atlasSampler(Atlas atlas)
     {
@@ -61,7 +61,7 @@ public class AnimateTextureSystem extends CommonRenderSystem
         AnimationAtlas animationAtlas = spriteAtlas.getAnimationAtlas();
         Objects.requireNonNull(animationAtlas, "Atlas '%s' does not contain animations".formatted(atlas.key()));
 
-        ticker = new AnimationTicker(animationAtlas);
+        ticker = new AnimationSpriteTicker(animationAtlas);
 
         buffer = new VkBuffer(
             masterRenderer.getDevice(),

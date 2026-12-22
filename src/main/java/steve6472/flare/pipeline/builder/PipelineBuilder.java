@@ -6,7 +6,6 @@ import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkExtent2D;
 import org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo;
 import org.lwjgl.vulkan.VkPipelineLayoutCreateInfo;
-import steve6472.flare.ErrorCode;
 import steve6472.flare.ShaderSPIRVUtils;
 import steve6472.flare.pipeline.Pipeline;
 import steve6472.flare.pipeline.shader.Shader;
@@ -155,7 +154,7 @@ public final class PipelineBuilder
 
             if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, pipelineInfo, null, pGraphicsPipeline) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.GRAPHICS_PIPELINE_CREATION.format());
+                throw new RuntimeException("Failed to create graphics pipeline");
             }
 
             profiler.popPush("cleanupShadersInfo");
@@ -179,7 +178,7 @@ public final class PipelineBuilder
 
         if (vkCreatePipelineLayout(device, pipelineLayoutInfo, null, pPipelineLayout) != VK_SUCCESS)
         {
-            throw new RuntimeException(ErrorCode.PIPELINE_CREATION.format());
+            throw new RuntimeException("Failed to create pipeline layout");
         }
 
         return pPipelineLayout.get(0);

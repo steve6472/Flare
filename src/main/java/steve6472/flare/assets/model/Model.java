@@ -1,31 +1,28 @@
 package steve6472.flare.assets.model;
 
-import steve6472.core.registry.Key;
-import steve6472.core.registry.Keyable;
+import java.util.*;
 
 /**
  * Created by steve6472
  * Date: 9/22/2024
  * Project: Flare <br>
  */
-public class Model extends VkModel implements Keyable
+public interface Model
 {
-    private final Key key;
+    ModelBone getBone(UUID uuid);
+    Collection<ModelBone> bones();
 
-    public Model(Key key)
-    {
-        this.key = key;
-    }
+    /// Returns locator information for the non-animated model
+    Collection<BasicLocatorInfo> locators();
 
-    @Override
-    public Key key()
-    {
-        return key;
-    }
+    Optional<VkModel> asStatic();
+    Optional<VkModel> asAnimated();
+    Optional<VkModel> asArmature();
 
-    @Override
-    public String toString()
-    {
-        return "Model{" + "key=" + key + '}';
-    }
+    void destroy();
+
+    // TODO: asStatic, asAnimated, asArmature (or something) instead of separate registries
+    // asDefault should return best guess, if no animation is present return asStatic
+    // If armature contains elements outside of the armature (normal cubes) calls to asArmature should return only the armature and asStatic should return only static parts
+    // rendering should accept simply Model and try 3 pipelines
 }

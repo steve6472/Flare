@@ -2,8 +2,10 @@ package steve6472.test;
 
 import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4f;
 import org.joml.Vector2i;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
 import steve6472.core.log.Log;
@@ -12,6 +14,8 @@ import steve6472.core.setting.SettingsLoader;
 import steve6472.flare.Camera;
 import steve6472.flare.FlareConstants;
 import steve6472.flare.assets.TextureSampler;
+import steve6472.flare.assets.model.element.*;
+import steve6472.flare.assets.model.element.impl.*;
 import steve6472.flare.core.FrameInfo;
 import steve6472.flare.core.FlareApp;
 import steve6472.flare.core.Setup;
@@ -63,7 +67,7 @@ class TestApp extends FlareApp
     protected void createRenderSystems()
     {
         addRenderSystem(new StaticModelRenderSystem(masterRenderer(), new StaticRenderSystem(), Pipelines.BLOCKBENCH_STATIC));
-        addRenderSystem(new SkinRenderSystem(masterRenderer(), Pipelines.SKIN));
+        addRenderSystem(new AnimatedGroupRenderSystem(masterRenderer(), Pipelines.SKIN));
         addRenderSystem(new UIRenderSystem(masterRenderer(), new TestUIRender(), 256f));
 //        addRenderSystem(new UIFontRender(masterRenderer(), new TestFontRender()));
         addRenderSystem(new UILineRender(masterRenderer(), new DebugUILines()));
@@ -93,6 +97,33 @@ class TestApp extends FlareApp
 
         if (DUMP_SAMPLERS)
             dumpSamplers();
+
+        /*
+         * Test new Flare Model format
+         */
+/*
+        EnumMap<FaceType, CubeFace> faces = new EnumMap<>(FaceType.class);
+        faces.put(FaceType.NORTH, new CubeFace(new MutableUVRect(), key("snail")));
+        faces.put(FaceType.EAST, new CubeFace(new MutableUVRect(), key("snail")));
+        faces.put(FaceType.SOUTH, new CubeFace(new MutableUVRect(), key("snail")));
+        faces.put(FaceType.WEST, new CubeFace(new MutableUVRect(), key("snail")));
+        CubeElement cubeElement = new CubeElement(UUID.randomUUID(), new Vector3f(0, 0, 0), new Vector3f(1, 1, 1), 0.67f, new Vector3f(), new Vector3f(), faces);
+        System.out.println(cubeElement);
+        DataResult<JsonElement> jsonElementDataResult = Element.CODEC.encodeStart(JsonOps.INSTANCE, cubeElement);
+        JsonElement orThrow = jsonElementDataResult.getOrThrow();
+        JsonObject orThrow1 = (JsonObject) orThrow;
+        orThrow1.addProperty("type", "cube");
+        JsonObject emptyFace = new JsonObject();
+        orThrow1.getAsJsonObject("faces").add("up", emptyFace);
+        System.out.println(orThrow1);
+        DataResult<Pair<Element, JsonElement>> decode = Element.CODEC.decode(JsonOps.INSTANCE, orThrow);
+        if (decode.isError())
+        {
+            System.out.println("ERROR");
+            System.out.println(decode.getPartialOrThrow().getFirst());
+        }
+        System.out.println(decode.getOrThrow().getFirst());
+*/
     }
 
     private void dumpSamplers()
@@ -140,6 +171,7 @@ class TestApp extends FlareApp
     }
 
     float X = 0;
+    float Y = 0;
     float Z = 0;
     float cameraDistance = 0.8f;
     boolean canControlCamera = true;
@@ -147,17 +179,65 @@ class TestApp extends FlareApp
     @Override
     public void render(FrameInfo frameInfo, MemoryStack stack)
     {
-        if (TestKeybinds.G.isActive())
+        if (TestKeybinds.RELOAD.isActive())
         {
             reload();
         }
+
+        /*
+         * Debug bounding objects
+         */
+        BuiltInFlareRegistries.LOADED_MODEL.get(key("model")).ifPresent(ref ->
+        {
+            ref.value().iterate((element, transform) ->
+            {
+                if (!(element instanceof BoundingElement bounding))
+                    return;
+
+                Vector4f color;
+                if (bounding.collision() && bounding.hitbox())
+                {
+                    color = new Vector4f(1, 1, 1, 1);
+                } else if (bounding.collision())
+                {
+                    color = new Vector4f(0, 1, 0, 1);
+                } else if (bounding.hitbox())
+                {
+                    color = new Vector4f(1, 0, 0, 1);
+                } else
+                {
+                    color = new Vector4f(0, 0, 0, 1);
+                }
+
+                Matrix4f modelTransform = new Matrix4f();
+                modelTransform.translate(-4, 0, 0);
+
+                if (element instanceof BoundingSphere sphere)
+                {
+                    Matrix4f objMatrix = new Matrix4f(transform).mul(modelTransform).translate(sphere.position());
+                    addDebugObjectForFrame(lineSphere(sphere.radius(), 6, color), objMatrix);
+                }
+
+                if (element instanceof BoundingCapsule capsule)
+                {
+                    Matrix4f objMatrix = new Matrix4f(transform).mul(modelTransform).translate(capsule.position());
+                    addDebugObjectForFrame(lineCapsule(capsule.height(), capsule.radius(), 6, color), objMatrix);
+                }
+
+                if (element instanceof BoundingBox box)
+                {
+                    Matrix4f objMatrix = new Matrix4f(transform).mul(modelTransform);
+                    addDebugObjectForFrame(lineCube(box.from(), box.to(), color), objMatrix);
+                }
+            }, true);
+        });
 
         renderDebugFloor();
 //        frameInfo.camera().setViewTarget(new Vector3f(-0.5f, 1.0f, 1), new Vector3f(0, 0.5f, 0));
         Vector2i mousePos = input().getMousePositionRelativeToTopLeftOfTheWindow();
         frameInfo.camera().setPerspectiveProjection(TestSettings.FOV.get(), aspectRatio(), 0.1f, 1024f);
 
-        frameInfo.camera().center.set(X, 0, Z);
+        frameInfo.camera().center.set(X, Y, Z);
 
         if (canControlCamera)
         {
@@ -175,6 +255,8 @@ class TestApp extends FlareApp
 
         if (canControlCamera && TestKeybinds.SLOW.isActive())
             cameraSpeed /= 4f;
+
+        cameraSpeed *= frameInfo.frameTime() * 60;
 
         if (canControlCamera && TestKeybinds.CAMERA_FAR.isActive())
             cameraDistance += cameraSpeed;
@@ -194,6 +276,8 @@ class TestApp extends FlareApp
 
         if (canControlCamera && TestKeybinds.SLOW.isActive())
             speed /= 5f;
+
+        speed *= frameInfo.frameTime() * 60;
 
         Camera camera = frameInfo.camera();
 
@@ -219,6 +303,16 @@ class TestApp extends FlareApp
         {
             X += (float) (Math.sin(camera.yaw() + Math.PI / 2.0) * speed);
             Z += (float) (Math.cos(camera.yaw() + Math.PI / 2.0) * speed);
+        }
+
+        if (canControlCamera && TestKeybinds.UP.isActive())
+        {
+            Y += speed;
+        }
+
+        if (canControlCamera && TestKeybinds.DOWN.isActive())
+        {
+            Y -= speed;
         }
 
         if (TestKeybinds.L.isActive())
@@ -278,5 +372,10 @@ class TestApp extends FlareApp
     public static Key key(String key)
     {
         return Key.withNamespace(NAMESPACE, key);
+    }
+
+    public static Key workshopKey(String key)
+    {
+        return Key.withNamespace("workshop", key);
     }
 }

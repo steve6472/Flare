@@ -4,7 +4,6 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo;
 import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
-import steve6472.flare.ErrorCode;
 import steve6472.flare.ShaderSPIRVUtils;
 
 import java.nio.ByteBuffer;
@@ -62,7 +61,7 @@ public class Shader
 
             if (vkCreateShaderModule(device, createInfo, null, pShaderModule) != VK_SUCCESS)
             {
-                throw new RuntimeException(ErrorCode.SHADER_MODULE_CREATION.format());
+                throw new RuntimeException("Failed to create shader module");
             }
 
             return pShaderModule.get(0);

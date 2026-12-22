@@ -1,0 +1,79 @@
+{
+    "meta": {
+        "uv_size": [64, 64]
+    },
+    "elements": [
+        {
+            "type": "group",
+            "uuid": "928d24af-cc44-60fa-9b0b-05e5f8d084ea",
+            "meta": {
+                "name": "group",
+                "color": 0,
+                "locked": false,
+                "visibility": true,
+                "selected": false,
+                "isOpen": true
+            },
+            "origin": [0, 0.5, 0],
+            "rotation": [0, 0, 0],
+            "elements": [
+                {
+                    "type": "cube",
+                    "uuid": "585cc4d5-ab50-4888-3ab4-b4172c87a3db",
+                    "meta": {
+                        "name": "cube",
+                        "color": 8,
+                        "locked": false,
+                        "visibility": true,
+                        "selected": true,
+                        "box_uv": false,
+                        "autouv": 0
+                    },
+                    "from": [-0.5, 0, -0.5],
+                    "to": [0.5, 1, 0.5],
+                    "inflate": -0.3125,
+                    "origin": [0, 0.5, 0],
+                    "rotation": [0, 0, 0],
+                    "faces": {
+                        "north": {
+                            "uv": [0, 0, 0.25, 0.25],
+                            "texture": "workshop:rot_cube"
+                        },
+                        "east": {
+                            "uv": [0, 0.25, 0.25, 0.5],
+                            "texture": "workshop:rot_cube"
+                        },
+                        "south": {
+                            "uv": [0.25, 0, 0.5, 0.25],
+                            "texture": "workshop:rot_cube"
+                        },
+                        "west": {
+                            "uv": [0.25, 0.25, 0.5, 0.5],
+                            "texture": "workshop:rot_cube"
+                        },
+                        "up": {
+                            "uv": [0, 0.5, 0.25, 0.75],
+                            "texture": "workshop:rot_cube"
+                        },
+                        "down": {
+                            "uv": [0.5, 0, 0.75, 0.25],
+                            "texture": "workshop:rot_cube"
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "animations": [],
+    "controllers": {},
+    "textures": [
+        {
+            "key": "workshop:rot_cube",
+            "path": "C:\\storage\\Flare\\modules\\test\\workshop\\textures\\model\\rot_cube.png",
+            "uuid": "ebc5a042-a867-b84d-f112-daadbada579a",
+            "name": "rot_cube.png",
+            "uv_width": 64,
+            "uv_height": 64
+        }
+    ]
+}

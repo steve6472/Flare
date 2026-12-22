@@ -17,11 +17,11 @@ public interface Vertex
         .addMember(VEC_3F)  // color
         .build(StructVertex::new);
 
-    StructVertex SKIN = builder()
+    StructVertex ANIMATED_GROUP = builder()
         .addMember(VEC_3F)  // position
         .addMember(NORMAL)  // normal
         .addMember(UV)      // uv
-        .addMember(INT)     // bone index
+        .addMember(INT)     // matrix index
         .build(StructVertex::new);
 
     StructVertex POS3F_COL4F = builder()

@@ -2,8 +2,8 @@ package steve6472.flare.render;
 
 import org.lwjgl.system.MemoryStack;
 import steve6472.flare.*;
-import steve6472.flare.assets.model.Model;
-import steve6472.flare.assets.model.blockbench.ErrorModel;
+import steve6472.flare.assets.model.ErrorModel;
+import steve6472.flare.assets.model.VkModel;
 import steve6472.flare.core.FrameInfo;
 import steve6472.flare.pipeline.builder.PipelineConstructor;
 import steve6472.flare.registry.BuiltInFlareRegistries;
@@ -23,7 +23,7 @@ import static org.lwjgl.vulkan.VK10.*;
  */
 public class StaticModelRenderSystem extends CommonRenderSystem
 {
-    private SBOTransfromArray<Model> transfromArray = new SBOTransfromArray<>(ErrorModel.VK_STATIC_INSTANCE);
+    private SBOTransfromArray<VkModel> transfromArray = new SBOTransfromArray<>(ErrorModel.VK_INSTANCE.asStatic().orElseThrow());
     private final StaticModelRenderImpl renderImpl;
 
     public StaticModelRenderSystem(MasterRenderer masterRenderer, StaticModelRenderImpl renderImpl, PipelineConstructor pipeline)
@@ -39,7 +39,7 @@ public class StaticModelRenderSystem extends CommonRenderSystem
     @Override
     public void reload()
     {
-        transfromArray = new SBOTransfromArray<>(ErrorModel.VK_STATIC_INSTANCE);
+        transfromArray = new SBOTransfromArray<>(ErrorModel.VK_INSTANCE.asStatic().orElseThrow());
         renderImpl.init(transfromArray);
 
         super.reload();

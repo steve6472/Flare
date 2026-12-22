@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "uv_size": [16, 16]
+  },
+  "elements": [
+    {
+      "type": "cube",
+      "uuid": "9887d5be-e738-f787-62cb-975aee8ea530",
+      "meta": {
+        "name": "cube",
+        "color": 4,
+        "locked": false,
+        "visibility": true,
+        "selected": false,
+        "box_uv": false,
+        "autouv": 0
+      },
+      "from": [-1.5, -0.3125, -1.5],
+      "to": [1.5, -0.25, 1.5],
+      "inflate": 0,
+      "origin": [1.4375, -0.25, -1.5],
+      "rotation": [0, 0, 0],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "east": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "up": {
+          "uv": [0, 0.5, 0.5, 1],
+          "texture": "test:test/backdrop"
+        },
+        "down": {
+          "uv": [0.5, 0.5, 1, 1],
+          "texture": "test:test/backdrop"
+        }
+      }
+    },
+    {
+      "type": "cube",
+      "uuid": "53c52181-8933-f1d0-afca-be566fb85146",
+      "meta": {
+        "name": "cube",
+        "color": 4,
+        "locked": false,
+        "visibility": true,
+        "selected": false,
+        "box_uv": false,
+        "autouv": 0
+      },
+      "from": [-1.5, -0.25, 1.5],
+      "to": [1.5, 2.75, 1.5625],
+      "inflate": 0,
+      "origin": [1.4375, -0.25, -1.5],
+      "rotation": [0, 0, 0],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "east": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "up": {
+          "uv": [0, 0.5, 0.5, 1],
+          "texture": "test:test/backdrop"
+        },
+        "down": {
+          "uv": [0.5, 0.5, 1, 1],
+          "texture": "test:test/backdrop"
+        }
+      }
+    },
+    {
+      "type": "cube",
+      "uuid": "f2410d0f-4626-8a92-ba94-a76c48815221",
+      "meta": {
+        "name": "cube",
+        "color": 4,
+        "locked": false,
+        "visibility": true,
+        "selected": false,
+        "box_uv": false,
+        "autouv": 0
+      },
+      "from": [-1.5625, -0.25, -1.5],
+      "to": [-1.5, 2.75, 1.5],
+      "inflate": 0,
+      "origin": [1.4375, -0.25, -4.5],
+      "rotation": [0, 0, 0],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "east": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "test:test/backdrop"
+        },
+        "up": {
+          "uv": [0, 0.5, 0.5, 1],
+          "texture": "test:test/backdrop"
+        },
+        "down": {
+          "uv": [0.5, 0.5, 1, 1],
+          "texture": "test:test/backdrop"
+        }
+      }
+    }
+  ],
+  "animations": [],
+  "textures": [
+    {
+      "key": "test:test/backdrop",
+      "path": "C:\\storage\\Flare\\modules\\test\\test\\textures\\model\\test\\backdrop.png",
+      "uuid": "6237f7af-87b6-2cb3-b799-453e4bb65b1a",
+      "name": "test:test/backdrop",
+      "uv_width": 16,
+      "uv_height": 16
+    }
+  ]
+}

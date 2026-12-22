@@ -114,7 +114,7 @@ public class SpriteAtlas extends Atlas
             texture.textureImageMemory = frameBuffer.imageMemory;
             texture.width = image.getWidth();
             texture.height = image.getHeight();
-            TextureSampler sampler = new TextureSampler(key());
+            TextureSampler sampler = new TextureSampler();
             sampler.texture = texture;
             sampler.textureImageView = frameBuffer.imageView;
             sampler.textureSampler = sampler.createSampler(setup.device(), VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, false);
@@ -123,7 +123,7 @@ public class SpriteAtlas extends Atlas
         {
             Texture texture = new Texture();
             texture.createTextureImageFromBufferedImage(setup.device(), image, setup.commands().commandPool, setup.graphicsQueue());
-            return new TextureSampler(texture, setup.device(), key(), VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, false);
+            return new TextureSampler(texture, setup.device(), VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, false);
         }
     }
 
